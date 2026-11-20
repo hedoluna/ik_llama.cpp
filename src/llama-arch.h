@@ -48,6 +48,8 @@ enum llm_arch {
     LLM_ARCH_GEMMA3,
     LLM_ARCH_STARCODER2,
     LLM_ARCH_MAMBA,
+    LLM_ARCH_NEMOTRON_H,
+    LLM_ARCH_NEMOTRON_H_MOE,
     LLM_ARCH_XVERSE,
     LLM_ARCH_COMMAND_R,
     LLM_ARCH_DBRX,
@@ -74,6 +76,7 @@ enum llm_arch {
     LLM_ARCH_ERNIE4_5,
     LLM_ARCH_ERNIE4_5_MOE,
     LLM_ARCH_HUNYUAN_MOE,
+    LLM_ARCH_HY_V3,
     LLM_ARCH_OPENAI_MOE,
     LLM_ARCH_BAILINGMOE2,
     LLM_ARCH_BAILINGMOE3,
@@ -97,12 +100,16 @@ enum llm_arch {
     LLM_ARCH_GEMMA4_ASSISTANT,
     LLM_ARCH_OPENPANGU,
     LLM_ARCH_MUSE_GLIMMER,
+    LLM_ARCH_RICURSIVE,
     LLM_ARCH_LFM2,
     LLM_ARCH_LFM2MOE,
     LLM_ARCH_LFM3,
     LLM_ARCH_MAPLE,
     LLM_ARCH_SPARK2_5,
     LLM_ARCH_RAON1,
+    LLM_ARCH_RAON1_NANO,
+    LLM_ARCH_XING4_0,
+    LLM_ARCH_STEP5,
     LLM_ARCH_UNKNOWN,
 };
 
@@ -140,6 +147,7 @@ enum llm_kv {
     LLM_KV_EXPERT_GROUP_USED_COUNT,
     LLM_KV_EXPERT_WEIGHTS_SCALE,
     LLM_KV_EXPERT_WEIGHTS_NORM,
+    LLM_KV_MOE_LATENT_SIZE,
     LLM_KV_EXPERT_GATING_FUNC,
     // K2 Horizon MoVA
     LLM_KV_ATTENTION_GROUPNORM_GROUPS,
@@ -166,6 +174,7 @@ enum llm_kv {
     LLM_KV_SWIGLU_LIMITS_SHARED,
     LLM_KV_SWIGLU_CLAMP_EXP,
     LLM_KV_SWIGLU_CLAMP_SHEXP,
+    LLM_KV_SWIGLU_CLAMP,
     LLM_KV_EMBEDDING_LENGTH_PER_LAYER,
     LLM_KV_MTP_BACKBONE_EMBEDDING_LENGTH,
     LLM_KV_MTP_USE_ORDERED_EMBEDDINGS,
@@ -388,6 +397,8 @@ enum llm_tensor {
     LLM_TENSOR_FFN_UP_SHEXP,
     LLM_TENSOR_FFN_EXP_PROBS_B,             // 40
     LLM_TENSOR_FFN_EXP_PROBS_B_VL,
+    LLM_TENSOR_FFN_LATENT_DOWN,
+    LLM_TENSOR_FFN_LATENT_UP,
     LLM_TENSOR_ATTN_Q_NORM,
     LLM_TENSOR_ATTN_K_NORM,
     LLM_TENSOR_LAYER_OUT_NORM,
@@ -572,6 +583,11 @@ enum llm_tensor {
     LLM_TENSOR_SHORTCONV_CONV,
     LLM_TENSOR_SHORTCONV_INPROJ,
     LLM_TENSOR_SHORTCONV_OUTPROJ,
+    LLM_TENSOR_ATTN_VRES_LAMBDA,
+
+    // Raon-1 nano folded mHC chart
+    LLM_TENSOR_HC_ATTN_CHART,
+    LLM_TENSOR_HC_FFN_CHART,
 
     LLM_TENSOR_UNKNOWN,
 };
@@ -582,6 +598,9 @@ const char * llama_model_arch_name(llm_arch arch);
 
 bool llm_arch_is_recurrent(const llm_arch & arch);
 bool llm_arch_is_hybrid(const llm_arch & arch);
+
+// true for archs whose recurrent state is packed into the V-cache tail / s_l slot
+bool llm_arch_uses_qnext_state_layout(const llm_arch & arch);
 bool llm_arch_is_dflash_family(const llm_arch & arch);
 // DFlash2 consumes every anchor/mask row to construct its selector lattice
 bool llm_arch_requires_all_graph_output_rows(const llm_arch & arch);

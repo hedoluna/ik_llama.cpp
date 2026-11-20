@@ -161,6 +161,9 @@ typedef sycl::half2 ggml_half2;
 #define QI_MXFP4 (QK_MXFP4 / (4 * QR_MXFP4))
 #define QR_MXFP4 2
 
+#define QI_NVFP4 (QK_NVFP4 / (4 * QR_NVFP4))
+#define QR_NVFP4 2
+
 #define QI2_0 (QK2_0 / 32)
 #define QR2_0 1
 
@@ -183,6 +186,14 @@ typedef struct {
 } block_q2_0;
 static_assert(sizeof(block_q2_0) == sizeof(ggml_half) + QK2_0 / 4, "wrong q2_0 block size/padding");
 
+// 8-row repacked Q2_0: field-transposed (16 weights/row per 32 bytes)
+#define QK2_0_R8_ROWS 8
+typedef struct {
+    ggml_half d[QK2_0_R8_ROWS];
+    uint8_t   qs[QK2_0_R8_ROWS*(QK2_0/4)];
+} block_q2_0_r8;
+static_assert(sizeof(block_q2_0_r8) == QK2_0_R8_ROWS*sizeof(block_q2_0), "wrong q2_0_r8 block size/padding");
+
 #define QK4_1 32
 typedef struct {
     GGML_SCALE_TYPE1(m, dm);
@@ -204,6 +215,13 @@ typedef struct {
     uint8_t qs[4*QK_MXFP4];
 } block_mxfp4_r8;
 static_assert(sizeof(block_mxfp4_r8) == 8*sizeof(block_mxfp4), "wrong mxfp4_r8 block size/padding");
+
+#define QK_NVFP4 64
+typedef struct {
+    uint8_t d[QK_NVFP4/16];
+    uint8_t qs[QK_NVFP4/2];
+} block_nvfp4;
+static_assert(sizeof(block_nvfp4) == 36, "wrong nvfp4 block size/padding");
 
 #define QK5_0 32
 typedef struct {

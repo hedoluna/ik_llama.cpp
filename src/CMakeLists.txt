@@ -74,6 +74,7 @@ add_library(llama
             # graphs
             graphs/build_llama.cpp
             graphs/build_muse_glimmer.cpp
+            graphs/build_ricursive.cpp
             graphs/build_mistral3.cpp
             graphs/build_deci.cpp
             graphs/build_baichuan.cpp
@@ -91,6 +92,7 @@ add_library(llama
             graphs/build_seedoss.cpp
             graphs/build_laguna.cpp
             graphs/build_k2horizon.cpp
+            graphs/build_step5.cpp
             graphs/build_step35.cpp
             graphs/build_qwen.cpp
             graphs/build_qwen2.cpp
@@ -116,6 +118,7 @@ add_library(llama
             graphs/build_gemma4.cpp
             graphs/build_dflash.cpp
             graphs/build_mamba.cpp
+            graphs/build_nemotron_h.cpp
             graphs/build_command_r.cpp
             graphs/build_olmo.cpp
             graphs/build_openelm.cpp
@@ -141,6 +144,7 @@ add_library(llama
             graphs/build_bailingmoe3.cpp
             graphs/build_glm5next.cpp
             graphs/build_raon1.cpp
+            graphs/build_xing4.cpp
             graphs/build_minimaxm2.cpp
             graphs/build_minimaxm3.cpp
             graphs/build_smollm3.cpp

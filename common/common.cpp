@@ -54,8 +54,12 @@
 #include <io.h>
 #else
 #include <sys/ioctl.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
+#ifdef GGML_USE_CUDA
+#include "ggml-cuda.h"
 #endif
 #if defined(LLAMA_USE_CURL)
 #include <curl/curl.h>
@@ -909,6 +913,20 @@ static void common_speculative_finalize_stages(gpt_params & params) {
     params.has_mtp = spec.has_stage_type(COMMON_SPECULATIVE_TYPE_MTP);
 }
 
+void gpt_params_terminate_lists(gpt_params & params) {
+    if (!params.kv_overrides.empty()) {
+        params.kv_overrides.emplace_back();
+        params.kv_overrides.back().key[0] = 0;
+    }
+    if (!params.tensor_buft_overrides.empty()) {
+        params.tensor_buft_overrides.push_back({nullptr, nullptr});
+    }
+    if (!params.fit_margin_array.empty()) {
+        params.fit_margin_array.push_back(-1);
+        params.fit_margin_array.push_back(0);
+    }
+}
+
 bool gpt_params_parse_ex(int argc, char ** argv, gpt_params & params) {
     bool invalid_param = false;
     std::string arg;
@@ -959,17 +977,7 @@ bool gpt_params_parse_ex(int argc, char ** argv, gpt_params & params) {
         string_process_escapes(rep.second);
     }
 
-    if (!params.kv_overrides.empty()) {
-        params.kv_overrides.emplace_back();
-        params.kv_overrides.back().key[0] = 0;
-    }
-    if (!params.tensor_buft_overrides.empty()) {
-        params.tensor_buft_overrides.push_back({nullptr, nullptr});
-    }
-    if (!params.fit_margin_array.empty()) {
-        params.fit_margin_array.push_back(-1);
-        params.fit_margin_array.push_back(0);
-    }
+    gpt_params_terminate_lists(params);
 
     if (!params.chat_template.empty() && !common_chat_verify_template(params.chat_template, params.use_jinja)) {
         throw std::runtime_error(string_format(
@@ -2124,6 +2132,24 @@ bool gpt_params_find_arg(int argc, char ** argv, const std::string & arg, gpt_pa
         params.cont_batching = false;
         return true;
     }
+    if (arg == "--fp8-precision") {
+        CHECK_ARG
+        const std::string value = argv[i];
+        if (value == "auto") params.fp8_precision = LLAMA_FP8_PRECISION_AUTO;
+        else if (value == "w8a16") params.fp8_precision = LLAMA_FP8_PRECISION_W8A16;
+        else if (value == "w8a8") params.fp8_precision = LLAMA_FP8_PRECISION_W8A8;
+        else invalid_param = true;
+        return true;
+    }
+    if (arg == "--nvfp4-precision") {
+        CHECK_ARG
+        const std::string value = argv[i];
+        if (value == "auto") params.nvfp4_precision = LLAMA_NVFP4_PRECISION_AUTO;
+        else if (value == "w4a4") params.nvfp4_precision = LLAMA_NVFP4_PRECISION_W4A4;
+        else if (value == "int8") params.nvfp4_precision = LLAMA_NVFP4_PRECISION_INT8;
+        else invalid_param = true;
+        return true;
+    }
     if (arg == "-no-fa" || arg == "--no-flash-attn") {
         params.flash_attn = false;
         return true;
@@ -2163,6 +2189,10 @@ bool gpt_params_find_arg(int argc, char ** argv, const std::string & arg, gpt_pa
     }
     if (arg == "--swa-compress") {
         params.swa_compress = true;
+        return true;
+    }
+    if (arg == "-feod" || arg == "--force-expert-offload-device") {
+        params.feod = true;
         return true;
     }
     if (arg == "--dsv41-replay-keep") {
@@ -2279,7 +2309,7 @@ bool gpt_params_find_arg(int argc, char ** argv, const std::string & arg, gpt_pa
             params.split_mode = LLAMA_SPLIT_MODE_LAYER;
         }
         else if (arg_next == "attn") {
-            params.split_mode = LLAMA_SPLIT_MODE_ATTN;
+            LLAMA_LOG_WARN("XXXXXXXXXXXXXXXXXXXXXXXXXXXX Split mode 'attn' has been deprecated\n");
         }
         else if (arg_next == "graph") {
             params.split_mode = LLAMA_SPLIT_MODE_GRAPH;
@@ -2417,6 +2447,31 @@ bool gpt_params_find_arg(int argc, char ** argv, const std::string & arg, gpt_pa
         params.moe_cache_size = (size_t) mib * 1024 * 1024;
         return true;
     }
+    if (arg == "--moe-cache-policy") {
+        CHECK_ARG
+        if (std::strcmp(argv[i], "lru") == 0) {
+            params.moe_cache_policy = LLAMA_MOE_CACHE_POLICY_LRU;
+        } else if (std::strcmp(argv[i], "classlru") == 0) {
+            params.moe_cache_policy = LLAMA_MOE_CACHE_POLICY_CLASSLRU;
+        } else {
+            fprintf(stderr, "error: Invalid value for --moe-cache-policy: %s (expected lru or classlru)\n", argv[i]);
+            invalid_param = true;
+        }
+        return true;
+    }
+    if (arg == "--moe-cache-cpu-share") {
+        CHECK_ARG
+        const char * value = argv[i];
+        char * end = nullptr;
+        const double share = std::strtod(value, &end);
+        if (end == value || *end != '\0' || !std::isfinite(share) || share < 0.0 || share > 1.0) {
+            fprintf(stderr, "error: Invalid value for --moe-cache-cpu-share: %s (expected finite value in [0,1])\n", value);
+            invalid_param = true;
+            return true;
+        }
+        params.moe_cache_cpu_share = share;
+        return true;
+    }
     if (arg == "--fit") {
         params.fit = true;
         return true;
@@ -2428,6 +2483,11 @@ bool gpt_params_find_arg(int argc, char ** argv, const std::string & arg, gpt_pa
     }
     if (arg == "-dple" || arg == "--defer-ple") {
         params.defer_ple = true;
+        return true;
+    }
+    if (arg == "--ngram-file" || arg == "--ple-file") {
+        CHECK_ARG
+        params.ngram_file = argv[i];
         return true;
     }
     if (arg == "--cpu-mask" || arg == "-cm") {
@@ -3366,6 +3426,8 @@ void gpt_params_print_usage(int /*argc*/, char ** argv, const gpt_params & param
     options.push_back({ "*",           "-ub,   --ubatch-size N",        "physical maximum batch size (default: %d)", params.n_ubatch });
     options.push_back({ "*",           "       --keep N",               "number of tokens to keep from the initial prompt (default: %d, -1 = all)", params.n_keep });
     options.push_back({ "*",           "       --chunks N",             "max number of chunks to process (default: %d, -1 = all)", params.n_chunks });
+    options.push_back({ "*", "--fp8-precision (auto|w8a16|w8a8)", "FP8 prefill precision (default: auto = w8a8 if the file declares 8-bit activations or has FP8 input scales, else w8a16). w8a8: dynamic E4M3 activations on CUDA Ada and Blackwell, lower accuracy." });
+    options.push_back({ "*", "--nvfp4-precision (auto|w4a4|int8)", "NVFP4 matmul precision on Blackwell (default: auto). w4a4: 4-bit activations, fastest, lower accuracy. int8: 8-bit activations, more accurate. auto: w4a4 when the model has input scales, unless it is marked W4A16 or has imatrix data; older ggml-org/llama.cpp W4A16 conversions may need int8." });
     options.push_back({ "*",           "-no-fa, --no-flash-attn",       "disable Flash Attention (default: %s)", params.flash_attn ? "enabled" : "disabled" });
     options.push_back({ "*",           "-fa, --flash-attn (auto|on|off|0|1)", "set Flash Attention (default: %s)", params.flash_attn ? "on" : "off" });
     options.push_back({ "*",           "-mla,  --mla-use",              "enable MLA (default: %d)", params.mla_attn });
@@ -3373,6 +3435,7 @@ void gpt_params_print_usage(int /*argc*/, char ** argv, const gpt_params & param
     options.push_back({ "*",           "-fidx,  --fused-indexer-topk",  "enable the fused indexer topk op (DSA only; default: %s)", params.fused_idx_topk ? "enabled" : "disabled" });
     options.push_back({ "*",           "-no-fidx, --no-fused-indexer-topk", "disable the fused indexer topk op (DSA only; default: %s)", params.fused_idx_topk ? "enabled" : "disabled" });
     options.push_back({ "*",           "        --swa-compress",         "allocate sliding-window layers at window size instead of n_ctx (default: %s)", params.swa_compress ? "enabled" : "disabled" });
+    options.push_back({ "*",           "-feod, --force-expert-offload-device", "force offload of experts left in RAM to the default layer device (default: %s)", params.feod ? "enabled" : "disabled" });
     options.push_back({ "*",           "        --dsv41-replay-keep N", "DeepSeek-V4.1 prefill: run the decoder layers on the last N prompt tokens only; requires --swa-compress (default: %d, 0 = off)", params.dsv41_replay_keep });
     options.push_back({ "*",           "-dsv4ls, --dsv4-legacy-state",   "write DeepSeek-V4 state in the legacy full-slice layout, byte-identical to main (default: %d)", params.dsv4_legacy_state });
     options.push_back({ "*",           "-dsatk, --dsa-top-k",           "DSA top-k override; <0 uses the model's configured indexer_top_k (default: %d)", params.dsa_top_k });
@@ -3602,9 +3665,12 @@ void gpt_params_print_usage(int /*argc*/, char ** argv, const gpt_params & param
     options.push_back({ "*",           "-cmoe,  --cpu-moe",              "keep all MoE weights in CPU memory"});
     options.push_back({ "*",           "-ncmoe, --n-cpu-moe N",          "keep MoE weights of the first N layers in CPU memory"});
     options.push_back({ "*",           "       --moe-cache-mib N",       "Total GPU cache budget in MiB for CPU-resident MoE experts, split across GPUs (default: 0, disabled)"});
+    options.push_back({ "*",           "       --moe-cache-policy NAME", "MoE cache replacement policy: lru (default) or classlru"});
+    options.push_back({ "*",           "       --moe-cache-cpu-share N", "fixed fraction of unique MoE cache misses assigned to CPU (default: 0, range: 0..1)"});
     options.push_back({ "*",           "-thp,   --transparent-huge-pages", "use transparent huge pages on Linux"});
     options.push_back({ "*",           "-dexp,  --defer-experts",        "defer expert mmap residency on Linux to reduce model load time"});
     options.push_back({ "*",           "-dple,  --defer-ple",            "keep sparse tables (PLE, engram) on the file instead of resident in memory (Linux, Windows)"});
+    options.push_back({ "*",           "       --ngram-file FNAME",      "load the n-gram tables (PLE, engram) from a separate GGUF (alias: --ple-file)"});
     options.push_back({ "*",           "-prexp, --prefetch-experts",     "stream mmap'd MoE expert weights into the page cache on Linux"});
     options.push_back({ "*",           "-prexp-t, --prefetch-experts-threads N",
                                                                         "number of expert prefetch workers, tune to drive speed/type (default: auto)"});
@@ -4408,6 +4474,12 @@ static void llama_init_sampler_from_model(const llama_model * model, common_para
     get_float("general.sampling.mirostat_eta",     sparams.mirostat_eta,    COMMON_PARAMS_SAMPLING_CONFIG_MIROSTAT_ETA);
 }
 
+void fp8_auto_warning(const llama_model * model, llama_fp8_precision precision) {
+    if (precision == LLAMA_FP8_PRECISION_AUTO && llama_model_fp8_w8a8(model)) {
+        fprintf(stderr, "warning: --fp8-precision auto: this file declares 8-bit activations or has FP8 input scales, so its FP8 tensors use W8A8 where a fast path exists. Use --fp8-precision w8a16 for exact-mode results\n");
+    }
+}
+
 struct llama_init_result llama_init_from_gpt_params(gpt_params & params) {
     llama_init_result iparams;
 
@@ -4514,6 +4586,8 @@ struct llama_init_result llama_init_from_gpt_params(gpt_params & params) {
     if (params.warmup) {
         LOG("warming up the model with an empty run\n");
 
+        llama_set_warmup(lctx, true);
+
         std::vector<llama_token> tmp;
         llama_token bos = llama_token_bos(model);
         llama_token eos = llama_token_eos(model);
@@ -4538,6 +4612,7 @@ struct llama_init_result llama_init_from_gpt_params(gpt_params & params) {
         llama_kv_cache_clear(lctx);
         llama_synchronize(lctx);
         llama_reset_timings(lctx);
+        llama_set_warmup(lctx, false);
     }
 
     iparams.model   = model;
@@ -4659,9 +4734,12 @@ struct llama_model_params common_model_params_to_llama(const gpt_params & params
     mparams.merge_up_gate_exps = params.merge_up_gate_exps;
     mparams.mtp             = params.has_mtp || params.speculative.has_stage_type(COMMON_SPECULATIVE_TYPE_MTP);
     mparams.dsa             = params.dsa;
+    mparams.nvfp4_precision = params.nvfp4_precision;
+    mparams.fp8_precision = params.fp8_precision;
     mparams.flash_attn      = params.flash_attn;
     mparams.defer_experts   = params.defer_experts;
     mparams.defer_ple       = params.defer_ple;
+    mparams.ngram_file      = params.ngram_file.empty() ? nullptr : params.ngram_file.c_str();
     mparams.swa_compress    = params.swa_compress;
     if (params.kv_overrides.empty()) {
         mparams.kv_overrides = NULL;
@@ -4703,6 +4781,17 @@ static ggml_type ggml_type_from_str(const std::string & s) {
     throw std::runtime_error("Invalid graph reduce type: " + s);
 }
 
+void common_check_v_cache_types(const llama_context_params & cparams) {
+    if (cparams.flash_attn) {
+        return;
+    }
+    if (ggml_is_quantized(cparams.type_v) ||
+        (ggml_is_quantized(cparams.type_v_first) && cparams.n_v_first > 0) ||
+        (ggml_is_quantized(cparams.type_v_last)  && cparams.n_v_last  > 0)) {
+        throw std::runtime_error("Quantized V cache cannot be used without flash attention");
+    }
+}
+
 struct llama_context_params common_context_params_to_llama(const gpt_params & params) {
     auto cparams = llama_context_default_params();
 
@@ -4710,6 +4799,8 @@ struct llama_context_params common_context_params_to_llama(const gpt_params & pa
 
     cparams.n_ctx             = params.n_ctx;
     cparams.moe_cache_size    = params.moe_cache_size;
+    cparams.moe_cache_policy  = params.moe_cache_policy;
+    cparams.moe_cache_cpu_share = (float) params.moe_cache_cpu_share;
     cparams.n_seq_max         = params.n_parallel;
     cparams.n_batch           = n_batch;
     cparams.n_ubatch          = n_ubatch;
@@ -4747,6 +4838,7 @@ struct llama_context_params common_context_params_to_llama(const gpt_params & pa
     cparams.dsa               = params.dsa;
     cparams.fused_idx_topk    = params.fused_idx_topk;
     cparams.swa_compress      = params.swa_compress;
+    cparams.force_experts_offload_device = params.feod;
     cparams.dsv41_replay_keep = params.dsv41_replay_keep;
     cparams.dsv4_legacy_state = params.dsv4_legacy_state;
     cparams.dsa_top_k         = params.dsa_top_k;
@@ -4769,9 +4861,6 @@ struct llama_context_params common_context_params_to_llama(const gpt_params & pa
     cparams.idx_type_k = kv_cache_type_from_str(params.indexer_cache_type_k);
     cparams.type_reduce = ggml_type_from_str(params.reduce_type);
     cparams.type_graph_attn = ggml_type_from_str(params.graph_attn_precision);
-    if (!cparams.flash_attn && ggml_is_quantized(cparams.type_v)) {
-        throw std::runtime_error("Quantized V cache cannot be used without flash attention");
-    }
     cparams.type_k_first    = kv_cache_type_from_str(params.type_k_first);
     cparams.type_k_last     = kv_cache_type_from_str(params.type_k_last );
     cparams.type_v_first    = kv_cache_type_from_str(params.type_v_first);
@@ -4780,12 +4869,7 @@ struct llama_context_params common_context_params_to_llama(const gpt_params & pa
     cparams.n_k_last        = params.n_k_last;
     cparams.n_v_first       = params.n_v_first;
     cparams.n_v_last        = params.n_v_last;
-    if (!cparams.flash_attn && ggml_is_quantized(cparams.type_v_first) && cparams.n_v_first > 0) {
-        throw std::runtime_error("Quantized V cache cannot be used without flash attention");
-    }
-    if (!cparams.flash_attn && ggml_is_quantized(cparams.type_v_last) && cparams.n_v_last > 0) {
-        throw std::runtime_error("Quantized V cache cannot be used without flash attention");
-    }
+    common_check_v_cache_types(cparams);
 
     if (!params.offload_policy.empty()) cparams.offload_policy = (void *)&params.offload_policy;
     if (!params.cuda_params.empty()) cparams.cuda_params = (void *)params.cuda_params.data();
@@ -5567,6 +5651,57 @@ llama_control_vector_data llama_control_vector_load(const std::vector<llama_cont
 }
 
 //
+// Memory utils
+//
+
+double common_rss_hwm_mib() {
+#ifdef _WIN32
+    return -1.0;
+#else
+    struct rusage usage;
+    if (getrusage(RUSAGE_SELF, &usage) != 0) {
+        return -1.0;
+    }
+#ifdef __APPLE__
+    return usage.ru_maxrss / (1024.0 * 1024.0);
+#else
+    return usage.ru_maxrss / 1024.0;
+#endif
+#endif
+}
+
+void common_vram_tracker::start() {
+#ifdef GGML_USE_CUDA
+    const int count = ggml_backend_cuda_get_device_count();
+    baseline.resize(count);
+    for (int device = 0; device < count; ++device) {
+        size_t free;
+        size_t total;
+        ggml_backend_cuda_get_device_memory(device, &free, &total);
+        baseline[device] = free;
+    }
+#endif
+}
+
+double common_vram_tracker::sample() const {
+#ifdef GGML_USE_CUDA
+    if (baseline.empty()) {
+        return -1.0;
+    }
+    size_t used = 0;
+    for (int device = 0; device < (int) baseline.size(); ++device) {
+        size_t free;
+        size_t total;
+        ggml_backend_cuda_get_device_memory(device, &free, &total);
+        used += baseline[device] > free ? baseline[device] - free : 0;
+    }
+    return used / (1024.0 * 1024.0);
+#else
+    return -1.0;
+#endif
+}
+
+//
 // YAML utils
 //
 
@@ -5758,6 +5893,7 @@ void yaml_dump_non_result_info(FILE * stream, const gpt_params & params, const l
     fprintf(stream, "merge_up_gate_exps: %s # default: false\n", params.merge_up_gate_exps ? "true" : "false");
     fprintf(stream, "defer_experts: %s # default: false\n", params.defer_experts ? "true" : "false");
     fprintf(stream, "defer_ple: %s # default: false\n", params.defer_ple ? "true" : "false");
+    fprintf(stream, "ngram_file: %s # default:\n", params.ngram_file.c_str());
     fprintf(stream, "prefetch_experts: %s # default: false\n", params.prefetch_experts ? "true" : "false");
     fprintf(stream, "prefetch_experts_threads: %d # default: 0 (auto)\n", params.prefetch_experts_threads);
     fprintf(stream, "max_extra_alloc: %d # default: 256\n", params.max_extra_alloc_MiB);
