@@ -867,6 +867,9 @@ const common_chat_msg& server_slot::update_chat_msg(bool is_partial, std::vector
         new_msg.role    = "assistant";
         new_msg.content = generated_text;
     }
+    if (!is_partial) {
+        promote_json_tool_call_fallback(new_msg, params.chat_parser_params);
+    }
     if (!new_msg.empty()) {
         //new_msg.ensure_tool_call_ids_set(generated_tool_call_ids, gen_tool_call_id);
         new_msg.set_tool_call_ids(generated_tool_call_ids, gen_tool_call_id);
