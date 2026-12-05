@@ -1,0 +1,21 @@
+INFO [                    main] build info | tid="7236" timestamp=1796421392 build=5399 commit="9b06414a"
+INFO [                    main] system info | tid="7236" timestamp=1796421392 n_threads=16 n_threads_batch=-1 total_threads=32 system_info="AVX = 1 | AVX_VNNI = 0 | AVX2 = 1 | AVX512 = 0 | AVX512_VBMI = 0 | AVX512_VNNI = 0 | AVX512_BF16 = 0 | FMA = 1 | NEON = 0 | SVE = 0 | ARM_FMA = 0 | F16C = 1 | FP16_VA = 0 | WASM_SIMD = 0 | SSE3 = 1 | SSSE3 = 1 | VSX = 0 | MATMUL_INT8 = 0 | "
+INFO [                    init] initializing slots | tid="7236" timestamp=1796421394 n_slots=1
+INFO [                    init] new slot | tid="7236" timestamp=1796421394 id_slot=0 n_ctx_slot=1024
+INFO [                    main] model loaded | tid="7236" timestamp=1796421394
+INFO [                    main] HTTP server listening | tid="7236" timestamp=1796421394 hostname="127.0.0.1" port="49375" n_threads_http="31"
+INFO [              slots_idle] all slots are idle | tid="7236" timestamp=1796421394
+INFO [     process_single_task] slot data | tid="7236" timestamp=1796421394 id_task=0 n_idle_slots=1 n_processing_slots=0
+INFO [              slots_idle] all slots are idle | tid="7236" timestamp=1796421394
+INFO [      log_server_request] request | tid="5500" timestamp=1796421394 remote_addr="127.0.0.1" remote_port=49376 status=200 method="GET" path="/health" params={}
+INFO [     process_single_task] slot data | tid="7236" timestamp=1796421394 id_task=1 n_idle_slots=1 n_processing_slots=0
+INFO [              slots_idle] all slots are idle | tid="7236" timestamp=1796421394
+INFO [      log_server_request] request | tid="14552" timestamp=1796421394 remote_addr="127.0.0.1" remote_port=49377 status=200 method="GET" path="/health" params={}
+WARN [   launch_slot_with_task] %s
+ | ="ctx_shift is not supported by recurrent model, it will be disabled"
+INFO [   launch_slot_with_task] slot is processing task | tid="7236" timestamp=1796421394 id_slot=0 id_task=2
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="7236" timestamp=1796421394 id_slot=0 id_task=2 p0=0
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="7236" timestamp=1796421395 id_slot=0 id_task=2 p0=72
+INFO [      log_server_request] request | tid="39244" timestamp=1796421414 remote_addr="127.0.0.1" remote_port=49378 status=200 method="POST" path="/v1/chat/completions" params={}
+INFO [           release_slots] slot released | tid="7236" timestamp=1796421414 id_slot=0 id_task=2 n_ctx=1024 n_past=913 n_system_tokens=0 n_cache_tokens=913 truncated=false
+INFO [              slots_idle] all slots are idle | tid="7236" timestamp=1796421414

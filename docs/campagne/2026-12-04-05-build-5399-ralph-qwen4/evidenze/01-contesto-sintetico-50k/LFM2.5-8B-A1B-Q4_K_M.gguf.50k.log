@@ -1,0 +1,274 @@
+Log start
+main: build = 5399 (9b06414a)
+main: built with MSVC 19.44.35228.0 for x64
+main: seed  = 1796421663
+ggml_cuda_init: found 1 CUDA devices:
+  Device 0: NVIDIA RTX A2000, compute capability 8.6, VMM: yes, VRAM: 6137 MiB
+    NVFP4 W4A4 MMQ: unavailable
+CUDA0: using device CUDA0 - 5136 MiB free
+llama_model_loader: loaded meta data with 39 key-value pairs and 256 tensors from models/LFM2.5-8B-A1B-Q4_K_M.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = lfm2moe
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                               general.name str              = Feb5E04Da4910Dd56D33F0Cd03747Ff298C1E801
+llama_model_loader: - kv   3:                         general.size_label str              = 32x959M
+llama_model_loader: - kv   4:                            general.license str              = other
+llama_model_loader: - kv   5:                       general.license.name str              = lfm1.0
+llama_model_loader: - kv   6:                       general.license.link str              = LICENSE
+llama_model_loader: - kv   7:                   general.base_model.count u32              = 1
+llama_model_loader: - kv   8:                  general.base_model.0.name str              = LFM2.5 8B A1B Base
+llama_model_loader: - kv   9:          general.base_model.0.organization str              = LiquidAI
+llama_model_loader: - kv  10:              general.base_model.0.repo_url str              = https://huggingface.co/LiquidAI/LFM2....
+llama_model_loader: - kv  11:                               general.tags arr[str,4]       = ["liquid", "lfm2.5", "edge", "text-ge...
+llama_model_loader: - kv  12:                          general.languages arr[str,9]       = ["en", "ar", "zh", "fr", "de", "ja", ...
+llama_model_loader: - kv  13:                        lfm2moe.block_count u32              = 24
+llama_model_loader: - kv  14:                     lfm2moe.context_length u32              = 128000
+llama_model_loader: - kv  15:                   lfm2moe.embedding_length u32              = 2048
+llama_model_loader: - kv  16:                lfm2moe.feed_forward_length u32              = 7168
+llama_model_loader: - kv  17:               lfm2moe.attention.head_count u32              = 32
+llama_model_loader: - kv  18:            lfm2moe.attention.head_count_kv arr[i32,24]      = [0, 0, 8, 0, 0, 0, 8, 0, 0, 0, 8, 0, ...
+llama_model_loader: - kv  19:                     lfm2moe.rope.freq_base f32              = 5000000.000000
+llama_model_loader: - kv  20:   lfm2moe.attention.layer_norm_rms_epsilon f32              = 0.000010
+llama_model_loader: - kv  21:                       lfm2moe.expert_count u32              = 32
+llama_model_loader: - kv  22:                  lfm2moe.expert_used_count u32              = 4
+llama_model_loader: - kv  23:         lfm2moe.expert_feed_forward_length u32              = 1792
+llama_model_loader: - kv  24:          lfm2moe.leading_dense_block_count u32              = 2
+llama_model_loader: - kv  25:                 lfm2moe.expert_gating_func u32              = 2
+llama_model_loader: - kv  26:                         lfm2moe.vocab_size u32              = 128000
+llama_model_loader: - kv  27:                  lfm2moe.shortconv.l_cache u32              = 3
+llama_model_loader: - kv  28:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  29:                         tokenizer.ggml.pre str              = lfm2
+llama_model_loader: - kv  30:                      tokenizer.ggml.tokens arr[str,128000]  = ["ĊĊĊĊĊĊĊĊĊĊ", "ĊĊĊĊĊ�...
+llama_model_loader: - kv  31:                  tokenizer.ggml.token_type arr[i32,128000]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  32:                      tokenizer.ggml.merges arr[str,293320]  = ["ĊĊĊĊĊĊĊĊĊ Ċ", "ĊĊĊĊĊ...
+llama_model_loader: - kv  33:                tokenizer.ggml.bos_token_id u32              = 124894
+llama_model_loader: - kv  34:                tokenizer.ggml.eos_token_id u32              = 124900
+llama_model_loader: - kv  35:            tokenizer.ggml.padding_token_id u32              = 124893
+llama_model_loader: - kv  36:                    tokenizer.chat_template str              = {{- bos_token -}}\n{%- set preserve_th...
+llama_model_loader: - kv  37:               general.quantization_version u32              = 2
+llama_model_loader: - kv  38:                          general.file_type u32              = 15
+llama_model_loader: - type  f32:  123 tensors
+llama_model_loader: - type q4_K:  118 tensors
+llama_model_loader: - type q6_K:   15 tensors
+load: 0 unused tokens
+load: printing all EOG tokens:
+load:   - 124895 ('<|endoftext|>')
+load:   - 124900 ('<|im_end|>')
+load: special tokens cache size = 124
+load: token to piece cache size = 0.7666 MB
+llm_load_print_meta: format           = GGUF V3 (latest)
+llm_load_print_meta: arch             = lfm2moe
+llm_load_print_meta: n_ctx_train      = 128000
+llm_load_print_meta: n_embd           = 2048
+llm_load_print_meta: n_layer          = 24
+llm_load_print_meta: n_head           = 32
+llm_load_print_meta: n_head_kv        = [0, 0, 8, 0, 0, 0, 8, 0, 0, 0, 8, 0, 0, 0, 8, 0, 0, 0, 8, 0, 0, 8, 0, 0]
+llm_load_print_meta: n_rot            = 64
+llm_load_print_meta: n_swa            = 0
+llm_load_print_meta: n_swa_pattern    = 1
+llm_load_print_meta: n_embd_head_k    = 64
+llm_load_print_meta: n_embd_head_v    = 64
+llm_load_print_meta: n_gqa            = [0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 4, 0, 0]
+llm_load_print_meta: n_embd_k_gqa     = [0, 0, 512, 0, 0, 0, 512, 0, 0, 0, 512, 0, 0, 0, 512, 0, 0, 0, 512, 0, 0, 512, 0, 0]
+llm_load_print_meta: n_embd_v_gqa     = [0, 0, 512, 0, 0, 0, 512, 0, 0, 0, 512, 0, 0, 0, 512, 0, 0, 0, 512, 0, 0, 512, 0, 0]
+llm_load_print_meta: f_norm_eps       = 0.0e+00
+llm_load_print_meta: f_norm_rms_eps   = 1.0e-05
+llm_load_print_meta: f_clamp_kqv      = 0.0e+00
+llm_load_print_meta: f_max_alibi_bias = 0.0e+00
+llm_load_print_meta: f_logit_scale    = 0.0e+00
+llm_load_print_meta: n_ff             = 7168
+llm_load_print_meta: n_expert         = 32
+llm_load_print_meta: n_expert_used    = 4
+llm_load_print_meta: causal attn      = 1
+llm_load_print_meta: pooling type     = 0
+llm_load_print_meta: rope type        = 2
+llm_load_print_meta: rope scaling     = linear
+llm_load_print_meta: freq_base_train  = 5000000.0
+llm_load_print_meta: freq_scale_train = 1
+llm_load_print_meta: n_ctx_orig_yarn  = 128000
+llm_load_print_meta: rope_finetuned   = unknown
+llm_load_print_meta: ssm_d_conv       = 0
+llm_load_print_meta: ssm_d_inner      = 0
+llm_load_print_meta: ssm_d_state      = 0
+llm_load_print_meta: ssm_dt_rank      = 0
+llm_load_print_meta: ssm_n_group      = 0
+llm_load_print_meta: model type       = 8B.A1B
+llm_load_print_meta: model ftype      = Q4_K - Medium
+llm_load_print_meta: model params     = 8.468 B
+llm_load_print_meta: model size       = 4.794 GiB (4.863 BPW) 
+llm_load_print_meta: general.name     = Feb5E04Da4910Dd56D33F0Cd03747Ff298C1E801
+llm_load_print_meta: shortconv_l_cache    = 3
+llm_load_print_meta: n_layer_dense_lead   = 2
+llm_load_print_meta: n_ff_exp             = 1792
+llm_load_print_meta: expert_weights_norm  = 1
+llm_load_print_meta: expert_weights_scale = 0.0
+llm_load_print_meta: expert_gating_func   = sigmoid
+print_info: vocab type            = BPE
+print_info: n_vocab               = 128000
+print_info: n_merges              = 293320
+print_info: BOS token             = 124894 '<|startoftext|>'
+print_info: EOS token             = 124900 '<|im_end|>'
+print_info: EOT token             = 124900 '<|im_end|>'
+print_info: PAD token             = 124893 '<|pad|>'
+print_info: LF token              = 207 'Ċ'
+print_info: EOG token             = 124895 '<|endoftext|>'
+print_info: EOG token             = 124900 '<|im_end|>'
+print_info: max token length      = 386
+======================================= HAVE_FANCY_SIMD is NOT defined
+------------------- Layer sizes:
+Layer  0:     36.27,      0.02,     36.29       40.00  MiB
+Layer  1:     36.27,      0.02,     36.29       40.00  MiB
+Layer  2:    223.77,    128.00,    351.77       52.00  MiB
+Layer  3:    198.29,      0.02,    198.30       52.00  MiB
+Layer  4:    198.29,      0.02,    198.30       52.00  MiB
+Layer  5:    227.16,      0.02,    227.18       52.00  MiB
+Layer  6:    194.89,    128.00,    322.89       52.00  MiB
+Layer  7:    198.29,      0.02,    198.30       52.00  MiB
+Layer  8:    227.16,      0.02,    227.18       52.00  MiB
+Layer  9:    198.29,      0.02,    198.30       52.00  MiB
+Layer 10:    195.15,    128.00,    323.15       52.00  MiB
+Layer 11:    227.16,      0.02,    227.18       52.00  MiB
+Layer 12:    198.29,      0.02,    198.30       52.00  MiB
+Layer 13:    198.29,      0.02,    198.30       52.00  MiB
+Layer 14:    223.77,    128.00,    351.77       52.00  MiB
+Layer 15:    198.29,      0.02,    198.30       52.00  MiB
+Layer 16:    198.29,      0.02,    198.30       52.00  MiB
+Layer 17:    227.16,      0.02,    227.18       52.00  MiB
+Layer 18:    194.89,    128.00,    322.89       52.00  MiB
+Layer 19:    198.29,      0.02,    198.30       52.00  MiB
+Layer 20:    227.16,      0.02,    227.18       52.00  MiB
+Layer 21:    224.02,    128.00,    352.02       52.00  MiB
+Layer 22:    227.16,      0.02,    227.18       52.00  MiB
+Layer 23:    227.16,      0.02,    227.18       52.00  MiB
+Layer 24:    205.09,    198.00,    403.09 MiB (output layer)
+--------------------------------------------------------------------------
+Total   :   4703.79,    966.28,   5670.07 MiB
+Memory required for model tensors + cache: 5875 MiB
+Memory available on all devices - compute: 4060 MiB
+llm_load_tensors: ggml ctx size =    0.26 MiB
+Tensor blk.2.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.2.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.2.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+Tensor blk.3.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.3.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.3.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.4.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.4.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.4.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.5.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.5.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.5.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+Tensor blk.6.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.6.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.6.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.7.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.7.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.7.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.8.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.8.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.8.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+Tensor blk.9.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.9.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.9.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.10.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.10.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.10.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.11.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.11.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.11.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+Tensor blk.12.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.12.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.12.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.13.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.13.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.13.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.14.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.14.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.14.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+Tensor blk.15.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.15.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.15.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.16.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.16.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.16.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.17.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.17.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.17.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+Tensor blk.18.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.18.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.18.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.19.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.19.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.19.ffn_down_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.20.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.20.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.20.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+Tensor blk.21.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.21.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.21.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+Tensor blk.22.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.22.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.22.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+Tensor blk.23.ffn_up_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.23.ffn_gate_exps.weight (size = 63.00 MiB) buffer type overridden to CUDA_Host
+Tensor blk.23.ffn_down_exps.weight (size = 91.88 MiB) buffer type overridden to CUDA_Host
+ggml_cuda_host_malloc: pinned 4651.83 MiB (buffer 1, total 4.54 GiB)
+llm_load_tensors: offloading 24 repeating layers to GPU
+llm_load_tensors: offloading non-repeating layers to GPU
+llm_load_tensors: offloaded 25/25 layers to GPU
+llm_load_tensors:  CUDA_Host buffer size =  4651.83 MiB (total of 1 resident buffers)
+llm_load_tensors:      CUDA0 buffer size =   462.12 MiB
+...............................................................
+~ggml_backend_cuda_context: have 0 graphs
+llama_init_from_model: n_ctx         = 65536
+llama_init_from_model: n_batch       = 2048
+llama_init_from_model: n_ubatch      = 512
+llama_init_from_model: flash_attn    = 1
+llama_init_from_model: attn_max_b    = 256
+llama_init_from_model: fused_moe     = 1
+llama_init_from_model: grouped er    = 0
+llama_init_from_model: fused_up_gate = 1
+llama_init_from_model: fused_mmad    = 1
+llama_init_from_model: rope_cache    = 0
+llama_init_from_model: graph_reuse   = 1
+llama_init_from_model: feod          = 0
+llama_init_from_model: k_cache_hadam = 0
+llama_init_from_model: v_cache_hadam = 0
+llama_init_from_model: split_mode_graph_scheduling = 0
+llama_init_from_model: reduce_type   = f16
+llama_init_from_model: sched_async   = 0
+llama_init_from_model: ser           = -1, 0
+llama_init_from_model: freq_base     = 5000000.0
+llama_init_from_model: freq_scale    = 1
+llama_kv_cache_init:      CUDA0 KV buffer size =   768.28 MiB
+llama_init_from_model: KV self size  =  768.00 MiB, K (f16):  384.00 MiB, V (f16):  384.00 MiB
+llama_init_from_model:  CUDA_Host  output buffer size =     0.49 MiB
+llama_init_from_model:      CUDA0 compute buffer size =   254.00 MiB
+llama_init_from_model:  CUDA_Host compute buffer size =    68.01 MiB
+llama_init_from_model: graph nodes  = 801
+llama_init_from_model: graph splits = 46
+llama_init_from_model: enabling only_active_experts scheduling
+
+system_info: n_threads = 16 / 32 | AVX = 1 | AVX_VNNI = 0 | AVX2 = 1 | AVX512 = 0 | AVX512_VBMI = 0 | AVX512_VNNI = 0 | AVX512_BF16 = 0 | FMA = 1 | NEON = 0 | SVE = 0 | ARM_FMA = 0 | F16C = 1 | FP16_VA = 0 | WASM_SIMD = 0 | SSE3 = 1 | SSSE3 = 1 | VSX = 0 | MATMUL_INT8 = 0 | 
+sampling: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	top_k = 40, tfs_z = 1.000, top_p = 0.950, min_p = 0.050, typical_p = 1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000
+	xtc_probability = 0.000, xtc_threshold = 1.000, top_n_sigma = 0.000
+	adaptive_target = -1.00, adaptive_decay = 0.90
+sampling order: 
+CFG -> Penalties -> dry -> top_k -> tfs_z -> typical_p -> top_p -> min_p -> xtc -> top_n_sigma -> temperature -> adaptive_p 
+generate: n_ctx = 65536, n_batch = 2048, n_predict = 40, n_keep = 1
+
+
+ The correct answer is ZULU-2086.
+</think>
+
+ [end of text]
+
+main: prompt eval time =   30973.28 ms / 53055 tokens (    0.58 ms per token,  1712.93 tokens per second)
+main:        eval time =     603.97 ms /    26 tokens (   23.23 ms per token,    43.05 tokens per second)
+main:       total time =   31577.25 ms / 53081 tokens
+~ggml_backend_cuda_context: have 90 graphs
+Log end
+The opening project code is ZULU-2086.

@@ -1,0 +1,73 @@
+{
+  "model": "ornith-1.0-9b-Q4_K_M",
+  "fixture": "cache",
+  "exit": 1,
+  "baseline": {
+    "returncode": 1,
+    "process_returncode": 1,
+    "stdout": "",
+    "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n2 !== 1\n\n    at C:\\temp\\ralph-top5-65k-20261204-235552\\ornith-1.0-9b-Q4_K_M\\cache\\workspace\\verify.cjs:6:191 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 2,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+  },
+  "verification": {
+    "returncode": 1,
+    "process_returncode": 1,
+    "stdout": "",
+    "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nnull !== false\n\n    at C:\\temp\\ralph-top5-65k-20261204-235552\\ornith-1.0-9b-Q4_K_M\\cache\\workspace\\verify.cjs:6:119 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: false,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+  },
+  "protected_unchanged": true,
+  "passed": false,
+  "prompt_tokens": [
+    1659,
+    1786,
+    null,
+    2447,
+    3227,
+    3869,
+    4699,
+    5566
+  ],
+  "http_statuses": [
+    200,
+    200,
+    null,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "seconds": 453.2,
+  "server_command": [
+    "D:\\repos\\ik_llama.cpp\\build\\bin\\Release\\llama-server.exe",
+    "-m",
+    "D:\\repos\\ik_llama.cpp\\models\\ornith-1.0-9b-Q4_K_M.gguf",
+    "--alias",
+    "ornith-1.0-9b-Q4_K_M",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "2818",
+    "-c",
+    "65536",
+    "-np",
+    "1",
+    "--no-context-shift",
+    "-ngl",
+    "20",
+    "--jinja",
+    "--reasoning",
+    "off",
+    "-ctk",
+    "q4_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "1024",
+    "-ub",
+    "256",
+    "-fa",
+    "on",
+    "--webui",
+    "none"
+  ]
+}

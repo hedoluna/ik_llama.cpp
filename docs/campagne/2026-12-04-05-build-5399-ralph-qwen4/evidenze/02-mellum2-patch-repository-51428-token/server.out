@@ -1,0 +1,44 @@
+INFO [                    main] build info | tid="700" timestamp=1796421929 build=5399 commit="9b06414a"
+INFO [                    main] system info | tid="700" timestamp=1796421929 n_threads=16 n_threads_batch=-1 total_threads=32 system_info="AVX = 1 | AVX_VNNI = 0 | AVX2 = 1 | AVX512 = 0 | AVX512_VBMI = 0 | AVX512_VNNI = 0 | AVX512_BF16 = 0 | FMA = 1 | NEON = 0 | SVE = 0 | ARM_FMA = 0 | F16C = 1 | FP16_VA = 0 | WASM_SIMD = 0 | SSE3 = 1 | SSSE3 = 1 | VSX = 0 | MATMUL_INT8 = 0 | "
+INFO [                    init] initializing slots | tid="700" timestamp=1796421932 n_slots=1
+INFO [                    init] new slot | tid="700" timestamp=1796421932 id_slot=0 n_ctx_slot=65536
+INFO [                    main] model loaded | tid="700" timestamp=1796421932
+INFO [                    main] HTTP server listening | tid="700" timestamp=1796421932 hostname="127.0.0.1" port="58088" n_threads_http="31"
+INFO [              slots_idle] all slots are idle | tid="700" timestamp=1796421932
+INFO [     process_single_task] slot data | tid="700" timestamp=1796421932 id_task=0 n_idle_slots=1 n_processing_slots=0
+INFO [     process_single_task] slot data | tid="700" timestamp=1796421932 id_task=1 n_idle_slots=1 n_processing_slots=0
+INFO [      log_server_request] request | tid="11336" timestamp=1796421932 remote_addr="127.0.0.1" remote_port=58089 status=200 method="GET" path="/health" params={}
+INFO [              slots_idle] all slots are idle | tid="700" timestamp=1796421932
+INFO [      log_server_request] request | tid="25392" timestamp=1796421932 remote_addr="127.0.0.1" remote_port=58090 status=200 method="GET" path="/health" params={}
+INFO [      log_server_request] request | tid="26048" timestamp=1796421932 remote_addr="127.0.0.1" remote_port=58091 status=200 method="POST" path="/tokenize" params={}
+INFO [      log_server_request] request | tid="13736" timestamp=1796421932 remote_addr="127.0.0.1" remote_port=58092 status=200 method="POST" path="/tokenize" params={}
+INFO [   launch_slot_with_task] slot is processing task | tid="700" timestamp=1796421932 id_slot=0 id_task=2
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421932 id_slot=0 id_task=2 p0=0
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421934 id_slot=0 id_task=2 p0=2048
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421936 id_slot=0 id_task=2 p0=4096
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421938 id_slot=0 id_task=2 p0=6144
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421940 id_slot=0 id_task=2 p0=8192
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421942 id_slot=0 id_task=2 p0=10240
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421944 id_slot=0 id_task=2 p0=12288
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421946 id_slot=0 id_task=2 p0=14336
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421948 id_slot=0 id_task=2 p0=16384
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421950 id_slot=0 id_task=2 p0=18432
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421952 id_slot=0 id_task=2 p0=20480
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421954 id_slot=0 id_task=2 p0=22528
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421956 id_slot=0 id_task=2 p0=24576
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421959 id_slot=0 id_task=2 p0=26624
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421961 id_slot=0 id_task=2 p0=28672
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421963 id_slot=0 id_task=2 p0=30720
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421966 id_slot=0 id_task=2 p0=32768
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421968 id_slot=0 id_task=2 p0=34816
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421970 id_slot=0 id_task=2 p0=36864
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421973 id_slot=0 id_task=2 p0=38912
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421975 id_slot=0 id_task=2 p0=40960
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421978 id_slot=0 id_task=2 p0=43008
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421981 id_slot=0 id_task=2 p0=45056
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421983 id_slot=0 id_task=2 p0=47104
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421986 id_slot=0 id_task=2 p0=49152
+INFO [    batch_pending_prompt] kv cache rm [p0, end) | tid="700" timestamp=1796421989 id_slot=0 id_task=2 p0=51200
+INFO [           release_slots] slot released | tid="700" timestamp=1796422035 id_slot=0 id_task=2 n_ctx=65536 n_past=52527 n_system_tokens=0 n_cache_tokens=52527 truncated=false
+INFO [      log_server_request] request | tid="39564" timestamp=1796422035 remote_addr="127.0.0.1" remote_port=58093 status=200 method="POST" path="/v1/chat/completions" params={}
+INFO [              slots_idle] all slots are idle | tid="700" timestamp=1796422035

@@ -1,0 +1,1 @@
+exports.createCache=fetchFn=>{const values={};return {async get(tenant,id){const key=tenant+':'+id;if(values[key])return values[key];return values[key]=await fetchFn(tenant,id)},invalidate(tenant,id){delete values[tenant+':'+id]}}};

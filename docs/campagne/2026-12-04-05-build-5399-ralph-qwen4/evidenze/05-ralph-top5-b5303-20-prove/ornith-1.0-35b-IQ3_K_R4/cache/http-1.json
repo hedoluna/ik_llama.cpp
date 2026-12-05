@@ -1,0 +1,171 @@
+{
+  "url": "http://127.0.0.1:43748/v1/chat/completions",
+  "request": {
+    "model": "ornith-1.0-35b-IQ3_K_R4",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a senior JavaScript coding agent. Use the provided tools to inspect and repair the repository according to spec.md. Write complete files. Run tests and fix failures. Do not modify tests or specifications. Do not use prose in place of tool calls."
+      },
+      {
+        "role": "user",
+        "content": "=== TASK ===\nRepair cache.cjs: export createCache(fetchFn), returning { get(tenant, id), invalidate(tenant, id) }.\nfetchFn(tenant,id) is async. Cache resolved values, including null, false, 0 and undefined. Coalesce simultaneous get calls for the same tenant/id into one fetch. Isolate tenant keys without string-concatenation collisions (tenant/id may contain colons). Rejecting fetches must not poison the cache: later get retries. invalidate removes cached and in-flight state for that exact key. An old fetch resolving after invalidation must still resolve its original caller but must NEVER overwrite a newer generation or its cached value. Modify only cache.cjs; tests and spec are immutable. Run node verify.cjs.\n\n=== FILE NEL REPO (contesto) ===\nContext file autorizzati (leggili con read_file a porzioni):\n- spec.md\n- verify.cjs\n--- cache.cjs ---\nexports.createCache=fetchFn=>{const values={};return {async get(tenant,id){const key=tenant+':'+id;if(values[key])return values[key];return values[key]=await fetchFn(tenant,id)},invalidate(tenant,id){delete values[tenant+':'+id]}}};\n\n\n--- spec.md ---\nRepair cache.cjs: export createCache(fetchFn), returning { get(tenant, id), invalidate(tenant, id) }.\nfetchFn(tenant,id) is async. Cache resolved values, including null, false, 0 and undefined. Coalesce simultaneous get calls for the same tenant/id into one fetch. Isolate tenant keys without string-concatenation collisions (tenant/id may contain colons). Rejecting fetches must not poison the cache: later get retries. invalidate removes cached and in-flight state for that exact key. An old fetch resolving after invalidation must still resolve its original caller but must NEVER overwrite a newer generation or its cached value. Modify only cache.cjs; tests and spec are immutable. Run node verify.cjs.\n\n--- verify.cjs ---\nconst a=require('node:assert/strict');const {createCache}=require('./cache.cjs');\nconst watchdog=setTimeout(()=>{console.error('ASYNC TEST TIMEOUT');process.exit(1)},5000);\nconst flush=()=>new Promise(resolve=>setImmediate(resolve));\nconst deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no});return {promise,resolve,reject}};\n(async()=>{\n for(const value of [null,false,0,undefined,'ok']){let calls=0;const c=createCache(async()=>{calls++;return value});a.equal(await c.get('T','1'),value);a.equal(await c.get('T','1'),value);a.equal(calls,1);}\n const shared=deferred();let calls=0;const c=createCache(()=>{calls++;return shared.promise});const p=c.get('T','1'),q=c.get('T','1');await flush();a.equal(calls,1);shared.resolve('one');a.deepEqual(await Promise.all([p,q]),['one','one']);a.equal(await c.get('T','1'),'one');a.equal(calls,1);\n let misses=0;const retry=createCache(async()=>{if(++misses===1)throw Error('temporary');return 'recovered'});await a.rejects(retry.get('T','1'),/temporary/);a.equal(await retry.get('T','1'),'recovered');a.equal(misses,2);\n const keys=[];const isolated=createCache(async(t,i)=>{keys.push([t,i]);return t+'/'+i});a.equal(await isolated.get('a:b','c'),'a:b/c');a.equal(await isolated.get('a','b:c'),'a/b:c');a.equal(keys.length,2);isolated.invalidate('a:b','c');await isolated.get('a','b:c');a.equal(keys.length,2);await isolated.get('a:b','c');a.equal(keys.length,3);\n const old=deferred(),fresh=deferred();let generations=0;const race=createCache(()=>++generations===1?old.promise:fresh.promise);const pOld=race.get('T','1');await flush();race.invalidate('T','1');const pFresh=race.get('T','1');await flush();a.equal(generations,2);fresh.resolve('new');a.equal(await pFresh,'new');old.resolve('old');a.equal(await pOld,'old');a.equal(await race.get('T','1'),'new');a.equal(generations,2);\n clearTimeout(watchdog);console.log('ALL CHECKS PASS');\n})().catch(e=>{console.error(e);process.exit(1)});\n\n\n\nFile target da creare/aggiornare: cache.cjs\n"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "description": "Legge una porzione di file nella work dir o di un context file autorizzato.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_lines": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "description": "Scrive un file completo; non disponibile in modalita audit.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "run_command",
+          "description": "Esegue un comando whitelistato (pnpm/npx/node/tsc/git/ls/cat).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "run_tests",
+          "description": "Esegue il test-gate del task e ritorna pass/fail.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "task_done",
+          "description": "Dichiara il task finito; in audit includi il report nel campo report.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "report": {
+                "type": "string",
+                "description": "JSON audit-report-v1 completo"
+              }
+            },
+            "required": [
+              "report"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto",
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "stream": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "seed": 101
+  },
+  "http_status": 200,
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "read_file",
+                "arguments": "{\"path\":\"verify.cjs\"}"
+              },
+              "id": "UzrCXDtz7OLLjHMPR2OLIq4Qv3CXnMzR"
+            }
+          ]
+        }
+      }
+    ],
+    "created": 1796427464,
+    "model": "ornith-1.0-35b-IQ3_K_R4",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 27,
+      "prompt_tokens": 1659,
+      "total_tokens": 1686,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "id": "chatcmpl-M0cNYAUwNP41yWYz9ZfsdKv2gCsFqAvP",
+    "timings": {
+      "prompt_n": 1659,
+      "prompt_ms": 4986.87,
+      "prompt_per_token_ms": 3.0059493670886077,
+      "prompt_per_second": 332.67360087590015,
+      "predicted_n": 27,
+      "predicted_ms": 940.36,
+      "predicted_per_token_ms": 34.82814814814815,
+      "predicted_per_second": 28.712408013952103,
+      "n_ctx": 65536,
+      "n_past": 1685
+    }
+  },
+  "elapsed_s": 6.127299100000528
+}

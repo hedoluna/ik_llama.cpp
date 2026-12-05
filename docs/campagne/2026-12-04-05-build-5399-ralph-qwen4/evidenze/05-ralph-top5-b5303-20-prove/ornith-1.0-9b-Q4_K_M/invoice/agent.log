@@ -1,0 +1,13 @@
+[ralph_agent] base=http://127.0.0.1:2818/v1 model=ornith-1.0-9b-Q4_K_M work=C:\temp\ralph-top5-65k-20261204-235552\ornith-1.0-9b-Q4_K_M\invoice\workspace
+[ralph_agent] target=invoice.cjs test='node verify.cjs'
+
+===== ITERAZIONE 1/8 =====
+  tool: read_file(['path']) -> [file=verify.cjs lines=1-8 of 8 chars=1472]
+const a=require('node:assert/strict'); const {invoiceTotal,selectInvoices}=require('./invoice.cjs');
+const lines=[{q
+
+===== ITERAZIONE 2/8 =====
+  tool: write_file(['path', 'content']) -> OK scritto invoice.cjs (1608 char)
+  VERIFY-GATE: PASS
+
+=== TASK COMPLETATO (verify-gate verde) ===

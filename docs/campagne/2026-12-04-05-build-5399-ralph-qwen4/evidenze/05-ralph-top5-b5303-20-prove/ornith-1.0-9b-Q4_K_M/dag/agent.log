@@ -1,0 +1,12 @@
+[ralph_agent] base=http://127.0.0.1:2818/v1 model=ornith-1.0-9b-Q4_K_M work=C:\temp\ralph-top5-65k-20261204-235552\ornith-1.0-9b-Q4_K_M\dag\workspace
+[ralph_agent] target=planner.cjs test='node verify.cjs'
+
+===== ITERAZIONE 1/8 =====
+  tool: write_file(['path', 'content']) -> OK scritto graph.cjs (1913 char)
+  VERIFY-GATE: FAIL
+
+===== ITERAZIONE 2/8 =====
+  tool: write_file(['path', 'content']) -> OK scritto planner.cjs (678 char)
+  VERIFY-GATE: PASS
+
+=== TASK COMPLETATO (verify-gate verde) ===

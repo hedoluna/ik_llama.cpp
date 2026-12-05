@@ -1,0 +1,202 @@
+[
+  {
+    "label": "Mellum2-12B-A2.5B-Instruct-Q4_K_M",
+    "tier": "7",
+    "model_path": "D:\\repos\\ik_llama.cpp\\models\\Mellum2-12B-A2.5B-Instruct-Q4_K_M.gguf",
+    "server": "5303 (35968a01)",
+    "coding": {
+      "coding_passed": 56,
+      "coding_total": 56,
+      "coding_time_s": 22.57,
+      "coding_valid": true,
+      "wall_time_s": 196.6
+    },
+    "agentic": {
+      "agentic_passed": 4,
+      "agentic_total": 4,
+      "details": {
+        "strict_json": true,
+        "diff_patch": true,
+        "tool_gating": true,
+        "concurrency": true
+      }
+    },
+    "ralph_coding51": {
+      "passed": 56,
+      "total": 56,
+      "valid": true,
+      "total_time_s": 28.42,
+      "bench_time": 29.21,
+      "exec_trace_passed": 2,
+      "exec_trace_total": 6
+    },
+    "ralph_advanced17": {
+      "score": 17,
+      "total": 17,
+      "time_s": 53.66,
+      "profile": "Algoritmi & Strutture Dati, Algoritmi Genetici, Machine Learning, Matematica & Scientifico, Design Patterns"
+    },
+    "stress": "4/4",
+    "timestamp": "2026-11-21 00:49:32"
+  },
+  {
+    "label": "quality-Qwen3.6-35B-A3B-Opus-Distill-IQ3_K_R4",
+    "tier": "7",
+    "model_path": "D:\\repos\\ik_llama.cpp\\models\\Qwen3.6-35B-A3B-Opus-Distill-IQ3_K_R4.gguf",
+    "server": "5303 (35968a01)",
+    "coding": {
+      "coding_passed": 56,
+      "coding_total": 56,
+      "coding_time_s": 24.57,
+      "coding_valid": true,
+      "wall_time_s": 270.4
+    },
+    "agentic": {
+      "agentic_passed": 4,
+      "agentic_total": 4,
+      "details": {
+        "strict_json": true,
+        "diff_patch": true,
+        "tool_gating": true,
+        "concurrency": true
+      }
+    },
+    "ralph_coding51": {
+      "passed": 56,
+      "total": 56,
+      "valid": true,
+      "total_time_s": 29.49,
+      "bench_time": 30.55,
+      "exec_trace_passed": 4,
+      "exec_trace_total": 6
+    },
+    "ralph_advanced17": {
+      "score": 17,
+      "total": 17,
+      "time_s": 61.74,
+      "profile": "Algoritmi & Strutture Dati, Algoritmi Genetici, Machine Learning, Matematica & Scientifico, Design Patterns"
+    },
+    "stress": "3/4",
+    "timestamp": "2026-11-21 00:54:02"
+  },
+  {
+    "label": "Ornith-1.0-9B-Q4_K_M",
+    "tier": "7",
+    "model_path": "D:\\repos\\ik_llama.cpp\\models\\ornith-1.0-9b-Q4_K_M.gguf",
+    "server": "5303 (35968a01)",
+    "coding": {
+      "coding_passed": 56,
+      "coding_total": 56,
+      "coding_time_s": 34.61,
+      "coding_valid": true,
+      "wall_time_s": 371.2
+    },
+    "agentic": {
+      "agentic_passed": 4,
+      "agentic_total": 4,
+      "details": {
+        "strict_json": true,
+        "diff_patch": true,
+        "tool_gating": true,
+        "concurrency": true
+      }
+    },
+    "ralph_coding51": {
+      "passed": 56,
+      "total": 56,
+      "valid": true,
+      "total_time_s": 60.13,
+      "bench_time": 61.29,
+      "exec_trace_passed": 1,
+      "exec_trace_total": 6
+    },
+    "ralph_advanced17": {
+      "score": 17,
+      "total": 17,
+      "time_s": 144.23,
+      "profile": "Algoritmi & Strutture Dati, Algoritmi Genetici, Machine Learning, Matematica & Scientifico, Design Patterns"
+    },
+    "stress": "4/4",
+    "timestamp": "2026-11-21 01:15:18"
+  },
+  {
+    "label": "daily-Qwen3.6-35B-A3B-IQ3_K_R4",
+    "tier": "7",
+    "model_path": "D:\\repos\\ik_llama.cpp\\models\\Qwen3.6-35B-A3B-IQ3_K_R4.gguf",
+    "server": "5303 (35968a01)",
+    "coding": {
+      "coding_passed": 51,
+      "coding_total": 56,
+      "coding_time_s": 33.96,
+      "coding_valid": false,
+      "wall_time_s": 242.6
+    },
+    "agentic": {
+      "agentic_passed": 4,
+      "agentic_total": 4,
+      "details": {
+        "strict_json": true,
+        "diff_patch": true,
+        "tool_gating": true,
+        "concurrency": true
+      }
+    },
+    "ralph_coding51": {
+      "passed": 51,
+      "total": 56,
+      "valid": false,
+      "total_time_s": 36.95,
+      "bench_time": 37.94,
+      "exec_trace_passed": 4,
+      "exec_trace_total": 6
+    },
+    "ralph_advanced17": {
+      "score": 16,
+      "total": 17,
+      "time_s": 53.31,
+      "profile": "Algoritmi & Strutture Dati, Algoritmi Genetici, Machine Learning, Matematica & Scientifico"
+    },
+    "stress": "4/4",
+    "timestamp": "2026-11-21 01:04:08"
+  },
+  {
+    "label": "Ornith-1.0-35B-A3B-IQ3_K_R4",
+    "tier": "7",
+    "model_path": "D:\\repos\\ik_llama.cpp\\models\\ornith-1.0-35b-IQ3_K_R4.gguf",
+    "server": "5303 (35968a01)",
+    "coding": {
+      "coding_passed": 55,
+      "coding_total": 56,
+      "coding_time_s": 23.47,
+      "coding_valid": false,
+      "wall_time_s": 225.5
+    },
+    "agentic": {
+      "agentic_passed": 4,
+      "agentic_total": 4,
+      "details": {
+        "strict_json": true,
+        "diff_patch": true,
+        "tool_gating": true,
+        "concurrency": true
+      }
+    },
+    "ralph_coding51": {
+      "passed": 55,
+      "total": 56,
+      "valid": false,
+      "total_time_s": 28.17,
+      "bench_time": 29.06,
+      "exec_trace_passed": 4,
+      "exec_trace_total": 6
+    },
+    "ralph_advanced17": {
+      "score": 16,
+      "total": 17,
+      "time_s": 55.62,
+      "profile": "Algoritmi & Strutture Dati, Algoritmi Genetici, Machine Learning, Matematica & Scientifico, Design Patterns"
+    },
+    "stress": "4/4",
+    "timestamp": "2026-11-21 01:09:07"
+  }
+]

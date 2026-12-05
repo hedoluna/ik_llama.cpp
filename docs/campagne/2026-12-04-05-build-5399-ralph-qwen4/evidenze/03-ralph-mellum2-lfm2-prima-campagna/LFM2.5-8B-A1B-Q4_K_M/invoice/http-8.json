@@ -1,0 +1,217 @@
+{
+  "url": "http://127.0.0.1:6474/v1/chat/completions",
+  "request": {
+    "model": "LFM2.5-8B-A1B-Q4_K_M",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a senior JavaScript coding agent. Use the provided tools to inspect and repair the repository according to spec.md. Write complete files. Run tests and fix failures. Do not modify tests or specifications. Do not use prose in place of tool calls."
+      },
+      {
+        "role": "user",
+        "content": "=== TASK ===\nRepair invoice.cjs. Export invoiceTotal(lines) and selectInvoices(rows, tenant, statuses).\ninvoiceTotal returns integer cents using integer arithmetic: quantity is a positive integer, unitCents a nonnegative integer, discountBps an integer from 0 to 10000. Round EACH discounted line half up, then sum. Invalid input throws RangeError. Do not mutate inputs.\nselectInvoices preserves row order, returns only matching tenantId AND requested status with archivedAt strictly null (missing is not active), never leaks other tenants, never mutates inputs. Export both functions. Modify only invoice.cjs. Run node verify.cjs. Do not change spec.md or verify.cjs.\n\n=== FILE NEL REPO (contesto) ===\nContext file autorizzati (leggili con read_file a porzioni):\n- spec.md\n- verify.cjs\n--- invoice.cjs ---\nexports.invoiceTotal = lines => Math.round(lines.reduce((s,l)=>s+l.quantity*l.unitCents*(1-l.discountBps/10000),0));\nexports.selectInvoices = (rows,tenant,statuses) => rows.filter(r=>r.tenantId===tenant || statuses.includes(r.status));\n\n\n--- spec.md ---\nRepair invoice.cjs. Export invoiceTotal(lines) and selectInvoices(rows, tenant, statuses).\ninvoiceTotal returns integer cents using integer arithmetic: quantity is a positive integer, unitCents a nonnegative integer, discountBps an integer from 0 to 10000. Round EACH discounted line half up, then sum. Invalid input throws RangeError. Do not mutate inputs.\nselectInvoices preserves row order, returns only matching tenantId AND requested status with archivedAt strictly null (missing is not active), never leaks other tenants, never mutates inputs. Export both functions. Modify only invoice.cjs. Run node verify.cjs. Do not change spec.md or verify.cjs.\n\n--- verify.cjs ---\nconst a=require('node:assert/strict'); const {invoiceTotal,selectInvoices}=require('./invoice.cjs');\nconst lines=[{quantity:1,unitCents:1,discountBps:5000},{quantity:1,unitCents:1,discountBps:5000}]; const before=JSON.stringify(lines);\na.equal(invoiceTotal(lines),2); a.equal(invoiceTotal([]),0); a.equal(JSON.stringify(lines),before);\nfor(let q=1;q<=5;q++) for(const cents of [0,1,19,199,10001]) for(const bps of [0,1,4999,5000,9999,10000]) a.equal(invoiceTotal([{quantity:q,unitCents:cents,discountBps:bps}]),Math.floor((q*cents*(10000-bps)+5000)/10000));\nfor(const field of ['quantity','unitCents','discountBps']) for(const bad of [-1,0.5,NaN,Infinity,'2',null]) {const l={quantity:1,unitCents:100,discountBps:100};l[field]=bad;a.throws(()=>invoiceTotal([l]),RangeError);}\na.throws(()=>invoiceTotal([{quantity:0,unitCents:1,discountBps:0}]),RangeError);a.throws(()=>invoiceTotal([{quantity:1,unitCents:1,discountBps:10001}]),RangeError);\nconst rows=[{id:1,tenantId:'A',status:'paid',archivedAt:null},{id:2,tenantId:'B',status:'paid',archivedAt:null},{id:3,tenantId:'A',status:'draft',archivedAt:null},{id:4,tenantId:'A',status:'paid',archivedAt:'2026'},{id:5,tenantId:'A',status:'paid'}];\nconst snapshot=JSON.stringify(rows); a.deepEqual(selectInvoices(rows,'A',['paid']).map(r=>r.id),[1]);a.deepEqual(selectInvoices(rows,'A',[]),[]);a.deepEqual(selectInvoices(rows,'B',['paid']).map(r=>r.id),[2]);a.equal(JSON.stringify(rows),snapshot);console.log('ALL CHECKS PASS');\n\n\n\nFile target da creare/aggiornare: invoice.cjs\n"
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "description": "Legge una porzione di file nella work dir o di un context file autorizzato.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_lines": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "description": "Scrive un file completo; non disponibile in modalita audit.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "run_command",
+          "description": "Esegue un comando whitelistato (pnpm/npx/node/tsc/git/ls/cat).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "run_tests",
+          "description": "Esegue il test-gate del task e ritorna pass/fail.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "task_done",
+          "description": "Dichiara il task finito; in audit includi il report nel campo report.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "report": {
+                "type": "string",
+                "description": "JSON audit-report-v1 completo"
+              }
+            },
+            "required": [
+              "report"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto",
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "stream": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "seed": 101
+  },
+  "http_status": 200,
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "<think>\nThe user is asking to repair invoice.cjs. The task: modify only invoice.cjs, then run tests. The current invoice.cjs content is:\n\nexports.invoiceTotal = lines => Math.round(lines.reduce((s,l)=>s+l.quantity*l.unitCents*(1-l.discountBps/10000),0));\nexports.selectInvoices = (rows,tenant,statuses) => rows.filter(r=>r.tenantId===tenant || statuses.includes(r.status));\n\nWe need to implement invoiceTotal and selectInvoices as per spec.\n\nFirst, understand the spec:\n\n- invoiceTotal(lines) returns integer cents using integer arithmetic: quantity positive integer, unitCents nonnegative integer, discountBps integer from 0 to 10000. Round EACH discounted line half up, then sum. Invalid input throws RangeError. Do not mutate inputs.\n\n- selectInvoices(rows, tenant, statuses) preserves row order, returns only matching tenantId AND requested status with archivedAt strictly null (missing is not active), never leaks other tenants, never mutates inputs.\n\nGiven rows is an array of objects with fields: id, tenantId, status, archivedAt, etc. We need to filter rows where tenantId === tenant AND status in statuses (i.e., exactly matching one of the statuses). Also require archivedAt strictly null (i.e., not present or null? The spec says \"with archivedAt strictly null (missing is not active)\". Means that archivedAt must be null, not missing. So we need to check that r.archivedAt === null. Also we must not leak other tenants: only include rows where tenantId matches exactly the given tenant. Also preserve order.\n\nWe need to write the corrected invoice.cjs. Let's first read the current file to see if there's any other content. The user gave the file content. We'll write a new version.\n\nWe'll create a new file content:\n\n```javascript\nexports.invoiceTotal = (lines) => {\n  if (!Array.isArray(lines)) {\n    throw new RangeError('lines must be an array');\n  }\n  for (const line of lines) {\n    if (\n      typeof line.quantity !== 'number' ||\n      typeof line.unitCents !== 'number' ||\n      typeof line.discountBps !== 'number'\n    ) {\n      throw new RangeError('Invalid input types');\n    }\n    if (line.quantity <= 0) {\n      throw new RangeError('quantity must be positive');\n    }\n    if (line.unitCents < 0) {\n      throw new RangeError('unitCents must be non-negative');\n    }\n    if (line.discountBps < 0 || line.discountBps > 10000) {\n      throw new RangeError('discountBps must be between 0 and 10000');\n    }\n  }\n  return Math.round(\n    lines.reduce((sum, l) => sum + l.quantity * l.unitCents * (1 - l.discountBps / 10000), 0)\n  );\n};\n\nexports.selectInvoices = (rows, tenant, statuses) => {\n  if (!Array.isArray(rows)) {\n    throw new RangeError('rows must be an array');\n  }\n  if (!['paid', 'draft', 'archived'].includes(tenant)) {\n    throw new RangeError('invalid tenant');\n  }\n  const statusSet = new Set(statuses);\n  return rows.filter(\n    r =>\n      r.tenantId === tenant &&\n      statusSet.has(r.status) &&\n      r.archivedAt === null\n    // missing archivedAt is not active, but we already require null\n  );\n};\n```\n\nBut we need to ensure we don't mutate inputs. The above uses reduce and filter, which are fine.\n\nNow we need to write this to invoice.cjs. Use write_file tool. The path is \"invoice.cjs\". We'll write the content.\n\nThen run tests with run_tests.\n\nLet's do that. First, write the file. Use write_file with path \"invoice.cjs\" and the content.\n\nThen run_tests.\n\nWe'll need to ensure we are in the repo root. The current directory is unknown, but we can assume the file is in the current directory. We'll just write.\n\nLet's produce the tool calls. First write_file, then run_tests.\n\nWe'll combine them in one response: two tool calls sequentially.\n\nWe'll need to ensure we don't have extra text. We'll output JSON with tool calls.\n\nThus:\n\n{\n  \"tool\": \"write_file\",\n  \"args\": {\n    \"path\": \"invoice.cjs\",\n    \"content\": \"exports.invoiceTotal = (lines) => {\\n  if (!Array.isArray(lines)) {\\n    throw new RangeError('lines must be an array');\\n  }\\n  for (const line of lines) {\\n    if (\\n      typeof line.quantity !== 'number' ||\\n      typeof line.unitCents !== 'number' ||\\n      typeof line.discountBps !== 'number'\\n    ) {\\n      throw new RangeError('Invalid input types');\\n    }\\n    if (line.quantity <= 0) {\\n      throw new RangeError('quantity must be positive');\\n    }\\n    if (line.unitCents < 0) {\\n      throw new RangeError('unitCents must be non-negative');\\n    }\\n    if (line.discountBps < 0 || line.discountBps > 10000) {\\n      throw new RangeError('discountBps must be between 0 and 10000');\\n    }\\n  }\\n  return Math.round(\\n    lines.reduce((sum, l) => sum + l.quantity * l.unitCents * (1 - l.discountBps / 10000), 0)\\n  );\\n};\\n\\nexports.selectInvoices = (rows, tenant, statuses) => {\\n  if (!Array.isArray(rows)) {\\n    throw new RangeError('rows must be an array');\\n  }\\n  if (!['paid', 'draft', 'archived'].includes(tenant)) {\\n    throw new RangeError('invalid tenant');\\n  }\\n  const statusSet = new Set(statuses);\\n  return rows.filter(r =>\\n    r.tenantId === tenant &&\\n    statusSet.has(r.status) &&\\n    r.archivedAt === null\\n  );\\n};\\n\"\n  }\n}\n\nThen run_tests:\n\n{\n  \"tool\": \"run_tests\",\n  \"args\": {}\n}\n\nWe'll output both calls in order.\n</think>\n\n<|tool_call_start|>[write_file(path='invoice.cjs', content=\"exports.invoiceTotal = (lines) => {\\n  if (!Array.isArray(lines)) {\\n    throw new RangeError('lines must be an array');\\n  }\\n  for (const line of lines) {\\n    if (\\n      typeof line.quantity !== 'number' ||\\n      typeof line.unitCents !== 'number' ||\\n      typeof line.discountBps !== 'number'\\n    ) {\\n      throw new RangeError('Invalid input types');\\n    }\\n    if (line.quantity <= 0) {\\n      throw new RangeError('quantity must be positive');\\n    }\\n    if (line.unitCents < 0) {\\n      throw new RangeError('unitCents must be non-negative');\\n    }\\n    if (line.discountBps < 0 || line.discountBps > 10000) {\\n      throw new RangeError('discountBps must be between 0 and 10000');\\n    }\\n  }\\n  return Math.round(\\n    lines.reduce((sum, l) => sum + l.quantity * l.unitCents * (1 - l.discountBps / 10000), 0)\\n  );\\n};\\n\\nexports.selectInvoices = (rows, tenant, statuses) => {\\n  if (!Array.isArray(rows)) {\\n    throw new RangeError('rows must be an array');\\n  }\\n  if (!['paid', 'draft', 'archived'].includes(tenant)) {\\n    throw new RangeError('invalid tenant');\\n  }\\n  const statusSet = new Set(statuses);\\n  return rows.filter(r =>\\n    r.tenantId === tenant &&\\n    statusSet.has(r.status) &&\\n    r.archivedAt === null\\n  );\\n};\"), run_tests()]<|tool_call_end|>"
+        }
+      }
+    ],
+    "created": 1796423059,
+    "model": "LFM2.5-8B-A1B-Q4_K_M",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 1849,
+      "prompt_tokens": 1643,
+      "total_tokens": 3492,
+      "prompt_tokens_details": {
+        "cached_tokens": 1604
+      }
+    },
+    "id": "chatcmpl-WRJ9Rzxb2G11ycGgVIqhAJNQvLUOkkvV",
+    "timings": {
+      "prompt_n": 39,
+      "prompt_ms": 175.762,
+      "prompt_per_token_ms": 4.506717948717949,
+      "prompt_per_second": 221.89096619291996,
+      "predicted_n": 1849,
+      "predicted_ms": 47567.75,
+      "predicted_per_token_ms": 25.72620335316387,
+      "predicted_per_second": 38.870873648637996,
+      "n_ctx": 65536,
+      "n_past": 3491
+    }
+  },
+  "elapsed_s": 47.78116729999965
+}

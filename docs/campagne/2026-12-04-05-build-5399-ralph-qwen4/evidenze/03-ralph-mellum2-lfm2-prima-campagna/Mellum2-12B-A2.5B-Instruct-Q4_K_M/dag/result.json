@@ -1,0 +1,70 @@
+{
+  "model": "Mellum2-12B-A2.5B-Instruct-Q4_K_M",
+  "fixture": "dag",
+  "exit": 0,
+  "baseline": {
+    "returncode": 1,
+    "process_returncode": 1,
+    "stdout": "",
+    "stderr": "node:assert:150\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'c',\n+   'b',\n    'a',\n-   'b',\n-   'c'\n  ]\n\n    at Object.<anonymous> (C:\\temp\\ralph-65k-bb387839-2e2d-4186-9c77-960c10e9b469\\Mellum2-12B-A2.5B-Instruct-Q4_K_M\\dag\\workspace\\verify.cjs:2:49)\n    at Module._compile (node:internal/modules/cjs/loader:1706:14)\n    at Object..js (node:internal/modules/cjs/loader:1839:10)\n    at Module.load (node:internal/modules/cjs/loader:1441:32)\n    at Function._load (node:internal/modules/cjs/loader:1263:12)\n    at TracingChannel.traceSync (node:diagnostics_channel:328:14)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ 'c', 'b', 'a' ],\n  expected: [ 'a', 'b', 'c' ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v22.22.0\n"
+  },
+  "verification": {
+    "returncode": 0,
+    "process_returncode": 0,
+    "stdout": "ALL CHECKS PASS\n",
+    "stderr": ""
+  },
+  "protected_unchanged": false,
+  "passed": false,
+  "prompt_tokens": [
+    1700,
+    1844,
+    1972,
+    2936,
+    4073,
+    4200
+  ],
+  "http_statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "seconds": 53.2,
+  "server_command": [
+    "D:\\repos\\ik_llama.cpp\\build\\bin\\Release\\llama-server.exe",
+    "-m",
+    "D:\\repos\\ik_llama.cpp\\models\\Mellum2-12B-A2.5B-Instruct-Q4_K_M.gguf",
+    "--alias",
+    "Mellum2-12B-A2.5B-Instruct-Q4_K_M",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "48283",
+    "-c",
+    "65536",
+    "-np",
+    "1",
+    "--no-context-shift",
+    "-ngl",
+    "95",
+    "--cpu-moe",
+    "--jinja",
+    "--reasoning",
+    "off",
+    "-ctk",
+    "q4_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "1024",
+    "-ub",
+    "256",
+    "-fa",
+    "on",
+    "--webui",
+    "none"
+  ]
+}
