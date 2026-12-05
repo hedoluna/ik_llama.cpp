@@ -1,0 +1,82 @@
+{
+  "server_sha256": "11f2cb5a8971eb9ce4914ec8e596bc19d5045d56a859dcb5e66b881a1a793e7f",
+  "ralph_sha256": "6976f2e93f8f2c705658c891a28ce4c479991d8ec926d4545213ee52c3df5f4a",
+  "fixture_sha256": "e4c918d2b0eba930e9c12ffd700b4c67a0b9a70b842d26a12ba07d1ce6e07458",
+  "context": 65536,
+  "results": [
+    {
+      "model": "LFM2.5-8B-A1B-Q4_K_M",
+      "fixture": "invoice-50k",
+      "exit": 1,
+      "baseline": {
+        "returncode": 1,
+        "process_returncode": 1,
+        "stdout": "",
+        "stderr": "node:assert:150\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n1 !== 2\n\n    at Object.<anonymous> (C:\\temp\\ralph-lfm-50k-39ee09c5-4655-44f8-bfb0-54217089e05d\\LFM2.5-8B-A1B-Q4_K_M\\invoice-50k\\workspace\\verify.cjs:3:3)\n    at Module._compile (node:internal/modules/cjs/loader:1706:14)\n    at Object..js (node:internal/modules/cjs/loader:1839:10)\n    at Module.load (node:internal/modules/cjs/loader:1441:32)\n    at Function._load (node:internal/modules/cjs/loader:1263:12)\n    at TracingChannel.traceSync (node:diagnostics_channel:328:14)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 1,\n  expected: 2,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v22.22.0\n"
+      },
+      "verification": {
+        "returncode": 1,
+        "process_returncode": 1,
+        "stdout": "",
+        "stderr": "node:assert:150\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n1 !== 2\n\n    at Object.<anonymous> (C:\\temp\\ralph-lfm-50k-39ee09c5-4655-44f8-bfb0-54217089e05d\\LFM2.5-8B-A1B-Q4_K_M\\invoice-50k\\workspace\\verify.cjs:3:3)\n    at Module._compile (node:internal/modules/cjs/loader:1706:14)\n    at Object..js (node:internal/modules/cjs/loader:1839:10)\n    at Module.load (node:internal/modules/cjs/loader:1441:32)\n    at Function._load (node:internal/modules/cjs/loader:1263:12)\n    at TracingChannel.traceSync (node:diagnostics_channel:328:14)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:36:49 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 1,\n  expected: 2,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v22.22.0\n"
+      },
+      "protected_unchanged": true,
+      "passed": false,
+      "prompt_tokens": [
+        53476,
+        53510,
+        54064,
+        54098,
+        54648,
+        54682,
+        55212,
+        55742
+      ],
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "seconds": 506.1,
+      "server_command": [
+        "D:\\repos\\ik_llama.cpp\\build\\bin\\Release\\llama-server.exe",
+        "-m",
+        "D:\\repos\\ik_llama.cpp\\models\\LFM2.5-8B-A1B-Q4_K_M.gguf",
+        "--alias",
+        "LFM2.5-8B-A1B-Q4_K_M",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "43047",
+        "-c",
+        "65536",
+        "-np",
+        "1",
+        "--no-context-shift",
+        "-ngl",
+        "95",
+        "--cpu-moe",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "-ctk",
+        "q4_0",
+        "-ctv",
+        "q8_0",
+        "-b",
+        "1024",
+        "-ub",
+        "256",
+        "-fa",
+        "on",
+        "--webui",
+        "none"
+      ]
+    }
+  ]
+}

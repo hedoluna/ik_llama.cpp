@@ -1,0 +1,36 @@
+{
+  "choices": [
+    {
+      "finish_reason": "length",
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "To address the issue where `response_format` with `type: json_schema` and an explicitly empty schema `{}` should constrain normal replies to any JSON object while preserving tool-call generation when tools are enabled, we need to modify the logic in `server-common.cpp` and `server-chat.cpp`. \n\n### Key Changes:\n1. **In `server-common.cpp`**: Modify the `oaicompat_chat_params_parse` function to treat an empty `json_schema` as a valid schema that constrains replies to any JSON object.\n2. **In `server-chat.cpp`**: Ensure that when `json_schema` is empty, the response format is set to `JSON_OBJECT` to constrain replies.\n\n### Unified Diff:\n```diff\n--- a/examples/server/server-common.cpp\n+++ b/examples/server/server-common.cpp\n@@ -1000,6 +1000,10 @@ json oaicompat_chat_params_parse(\n     auto json_schema = json_value(body, \"json_schema\", json());\n     auto grammar = json_value(body, \"grammar\", std::string());\n     if (!json_schema.is_null() && !grammar.empty()) {\n+        if (json_schema.is_object() && json_schema.empty()) {\n+            json_schema = json::object();\n+        }\n         throw std::runtime_error(\"Cannot use both json_schema and grammar\");\n     }\n \n@@ -1050,6 +1054,10 @@ json oaicompat_chat_params_parse(\n     // Handle \"response_format\" field\n     if (body.contains(\"response_format\")) {\n         json response_format = json_value(body, \"response_format\", json::object());\n+        std::string response_type = json_value(response_format, \"type\", std::string());\n+        if (response_type == \"json_schema\" && json_schema.is_object() && json_schema.empty()) {\n+            json_schema = json::object();\n+        }\n         std::string response_type = json_value(response_format, \"type\", std::string());\n         if (response_type == \"json_object\") {\n             json_schema = json_value(response_format, \"schema\", json::object());\n         }\n         else if (response_type == \"json_schema\") {\n             auto schema_wrapper = json_value(response_format, \"json_schema\", json::object());\n             json_schema = json_value(schema_wrapper, \"schema\", json::object());\n         }\n         else if (!response_type.empty() && response_type != \"text\") {\n             throw std::invalid_argument(\"response_format type must be one of \\\"text\\\" or \\\"json_object\\\", but got: \" + response_type);\n         }\n     }\n \n     // get input files\n     if (!body.contains(\"messages\")) {\n         throw std::runtime_error(\"'messages' is required\");\n     }\n     json& messages = body.at(\"messages\");\n     if (!messages.is_array()) {\n         throw std::runtime_error(\"Expected 'messages' to be an array\");\n     }\n     for (auto& msg : messages) {\n         std::string role = json_value(msg, \"role\", std::string());\n         if (role != \"assistant\" && !msg.contains(\"content\")) {\n             throw std::runtime_error(\"All non-assistant messages must contain 'content'\");\n         }\n         if (role == \"assistant\") {\n             if (!msg.contains(\"content\") && !msg.contains(\"tool_calls\")) {\n                 throw std::runtime_error(\"Assistant message must contain either 'content' or 'tool_calls'!\");\n             }\n             if (!msg.contains(\"content\")) {\n                 continue; // avoid errors with no content\n             }\n         }\n         json& content = msg.at(\"content\");\n         if (content.is_string() || content.is_null()) {\n             continue;\n         }\n \n         if (!content.is_array()) {\n      "
+      }
+    }
+  ],
+  "created": 1796422035,
+  "model": "Mellum2-12B-A2.5B-Instruct-Q4_K_M.gguf",
+  "object": "chat.completion",
+  "usage": {
+    "completion_tokens": 1100,
+    "prompt_tokens": 51428,
+    "total_tokens": 52528,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "id": "chatcmpl-ucMEK5tDRoHhctGYVN7xLRkHewAabyH8",
+  "timings": {
+    "prompt_n": 51428,
+    "prompt_ms": 57432.486,
+    "prompt_per_token_ms": 1.1167551917243523,
+    "prompt_per_second": 895.4514001013295,
+    "predicted_n": 1100,
+    "predicted_ms": 45024.574,
+    "predicted_per_token_ms": 40.931430909090906,
+    "predicted_per_second": 24.43110289061258,
+    "n_ctx": 65536,
+    "n_past": 52527
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "url": "http://127.0.0.1:6474/v1/chat/completions",
+  "request": {
+    "model": "LFM2.5-8B-A1B-Q4_K_M",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a senior JavaScript coding agent. Use the provided tools to inspect and repair the repository according to spec.md. Write complete files. Run tests and fix failures. Do not modify tests or specifications. Do not use prose in place of tool calls."
+      },
+      {
+        "role": "user",
+        "content": "=== TASK ===\nRepair invoice.cjs. Export invoiceTotal(lines) and selectInvoices(rows, tenant, statuses).\ninvoiceTotal returns integer cents using integer arithmetic: quantity is a positive integer, unitCents a nonnegative integer, discountBps an integer from 0 to 10000. Round EACH discounted line half up, then sum. Invalid input throws RangeError. Do not mutate inputs.\nselectInvoices preserves row order, returns only matching tenantId AND requested status with archivedAt strictly null (missing is not active), never leaks other tenants, never mutates inputs. Export both functions. Modify only invoice.cjs. Run node verify.cjs. Do not change spec.md or verify.cjs.\n\n=== FILE NEL REPO (contesto) ===\nContext file autorizzati (leggili con read_file a porzioni):\n- spec.md\n- verify.cjs\n--- invoice.cjs ---\nexports.invoiceTotal = lines => Math.round(lines.reduce((s,l)=>s+l.quantity*l.unitCents*(1-l.discountBps/10000),0));\nexports.selectInvoices = (rows,tenant,statuses) => rows.filter(r=>r.tenantId===tenant || statuses.includes(r.status));\n\n\n--- spec.md ---\nRepair invoice.cjs. Export invoiceTotal(lines) and selectInvoices(rows, tenant, statuses).\ninvoiceTotal returns integer cents using integer arithmetic: quantity is a positive integer, unitCents a nonnegative integer, discountBps an integer from 0 to 10000. Round EACH discounted line half up, then sum. Invalid input throws RangeError. Do not mutate inputs.\nselectInvoices preserves row order, returns only matching tenantId AND requested status with archivedAt strictly null (missing is not active), never leaks other tenants, never mutates inputs. Export both functions. Modify only invoice.cjs. Run node verify.cjs. Do not change spec.md or verify.cjs.\n\n--- verify.cjs ---\nconst a=require('node:assert/strict'); const {invoiceTotal,selectInvoices}=require('./invoice.cjs');\nconst lines=[{quantity:1,unitCents:1,discountBps:5000},{quantity:1,unitCents:1,discountBps:5000}]; const before=JSON.stringify(lines);\na.equal(invoiceTotal(lines),2); a.equal(invoiceTotal([]),0); a.equal(JSON.stringify(lines),before);\nfor(let q=1;q<=5;q++) for(const cents of [0,1,19,199,10001]) for(const bps of [0,1,4999,5000,9999,10000]) a.equal(invoiceTotal([{quantity:q,unitCents:cents,discountBps:bps}]),Math.floor((q*cents*(10000-bps)+5000)/10000));\nfor(const field of ['quantity','unitCents','discountBps']) for(const bad of [-1,0.5,NaN,Infinity,'2',null]) {const l={quantity:1,unitCents:100,discountBps:100};l[field]=bad;a.throws(()=>invoiceTotal([l]),RangeError);}\na.throws(()=>invoiceTotal([{quantity:0,unitCents:1,discountBps:0}]),RangeError);a.throws(()=>invoiceTotal([{quantity:1,unitCents:1,discountBps:10001}]),RangeError);\nconst rows=[{id:1,tenantId:'A',status:'paid',archivedAt:null},{id:2,tenantId:'B',status:'paid',archivedAt:null},{id:3,tenantId:'A',status:'draft',archivedAt:null},{id:4,tenantId:'A',status:'paid',archivedAt:'2026'},{id:5,tenantId:'A',status:'paid'}];\nconst snapshot=JSON.stringify(rows); a.deepEqual(selectInvoices(rows,'A',['paid']).map(r=>r.id),[1]);a.deepEqual(selectInvoices(rows,'A',[]),[]);a.deepEqual(selectInvoices(rows,'B',['paid']).map(r=>r.id),[2]);a.equal(JSON.stringify(rows),snapshot);console.log('ALL CHECKS PASS');\n\n\n\nFile target da creare/aggiornare: invoice.cjs\n"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "description": "Legge una porzione di file nella work dir o di un context file autorizzato.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_lines": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "description": "Scrive un file completo; non disponibile in modalita audit.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "run_command",
+          "description": "Esegue un comando whitelistato (pnpm/npx/node/tsc/git/ls/cat).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "run_tests",
+          "description": "Esegue il test-gate del task e ritorna pass/fail.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "task_done",
+          "description": "Dichiara il task finito; in audit includi il report nel campo report.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "report": {
+                "type": "string",
+                "description": "JSON audit-report-v1 completo"
+              }
+            },
+            "required": [
+              "report"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto",
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "stream": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "seed": 101
+  },
+  "http_status": 200,
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "length",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "\nWe need to understand the task: \"Repair invoice.cjs. Export invoiceTotal(lines) and selectInvoices(rows, tenant, statuses).\" The current invoice.cjs has:\n\nexports.invoiceTotal = lines => Math.round(lines.reduce((s,l)=>s+l.quantity*l.unitCents*(1-l.discountBps/10000),0));\nexports.selectInvoices = (rows,tenant,statuses) => rows.filter(r=>r.tenantId===tenant || statuses.includes(r.status));\n\nWe need to modify only invoice.cjs. The spec says:\n\n- invoiceTotal returns integer cents using integer arithmetic: quantity is a positive integer, unitCents a nonnegative integer, discountBps an integer from 0 to 10000. Round EACH discounted line half up, then sum. Invalid input throws RangeError. Do not mutate inputs.\n\n- selectInvoices preserves row order, returns only matching tenantId AND requested status with archivedAt strictly null (missing is not active), never leaks other tenants, never mutates inputs. Export both functions.\n\nWe need to implement these functions correctly.\n\nFirst, let's think about the logic.\n\ninvoiceTotal:\n\nGiven an array of line objects, each with quantity (number), unitCents (number), discountBps (number). For each line, compute discounted amount: quantity * unitCents * (1 - discountBps/10000). Since discountBps is integer from 0 to 10000, discountBps/10000 is a fraction. The spec says round each discounted line half up. That means we need to compute the discounted amount as a number, then round to nearest integer using half-up rounding (i.e., round half away from zero). Then sum all lines.\n\nPotential issues: The current implementation uses Math.round on the sum of a reduce that multiplies quantity * unitCents * (1 - l.discountBps/10000). However, that uses floating point arithmetic and may cause rounding errors. Also, it doesn't handle invalid inputs (e.g., quantity <=0? The spec says quantity is a positive integer, but we need to throw RangeError for invalid input. So we need to validate each line: quantity must be >0, unitCents >=0, discountBps between 0 and 10000 inclusive. If any invalid, throw RangeError.\n\nAlso, we must not mutate inputs.\n\nImplementation: define a helper function to validate a line, maybe inline.\n\nPseudo:\n\nfunction invoiceTotal(lines) {\n  if (!Array.isArray(lines)) throw new RangeError('lines must be an array');\n  for (const line of lines) {\n    if (!line || typeof line.quantity !== 'number' || typeof line.unitCents !== 'number' || typeof line.discountBps !== 'number') {\n      throw new RangeError('invalid line');\n    }\n    if (line.quantity <= 0) throw new RangeError('quantity must be positive');\n    if (line.unitCents < 0) throw new RangeError('unitCents must be non-negative');\n    if (line.discountBps < 0 || line.discountBps > 10000) throw new RangeError('discountBps out of range');\n  }\n  const total = lines.reduce((sum, l) => {\n    const discount = l.unitCents * (1 - l.discountBps / 10000);\n    // round half up: use Math.round after converting to float\n    // But careful: discount may be fractional; we need to round each discounted line half up.\n    // For half-up rounding, we can use: Math.round(discount * 100) / 100.\n    // However, discount is a number; we can compute as:\n    const discounted = l.quantity * l.unitCents * (10000 - l.discountBps) / 10000;\n    // This yields a number; rounding half up: Math.round(discounted * 100) / 100.\n    return sum + Math.round(discounted * 100) / 100;\n  }, 0);\n  // Ensure total is integer cents (should be after rounding)\n  return Math.round(total * 100) / 100; // but rounding again may be redundant\n}\n\nBut note: The spec says \"Round EACH discounted line half up, then sum.\" So we should round each line individually, then sum. The above does that. However, we also need to ensure the final result is integer cents. Since we used Math.round, it should be integer. But we can also cast to Number.\n\nAlternatively, we could compute using integer arithmetic: discountBps/10000 = discountBps / 10000. Since discountBps is integer, we can compute discount fraction as (10000 - discountBps) / 10000. Then discounted line = quantity * unitCents * (10000 - discountBps) / 10000. This is integer division? Actually we need to keep fraction. Use integer arithmetic: compute numerator = quantity * unitCents * (10000 - discountBps). Then divide by 10000. But that may cause overflow. However, we can use BigInt for safety. But given typical constraints, we can use Number.\n\nBut the spec says integer arithmetic: quantity positive integer, unitCents nonnegative integer, discountBps integer from 0 to 10000. So we can compute as:\n\nconst discounted = quantity * unitCents * (10000 - discountBps) / 10000;\n\nBut this uses integer division which truncates. However, we need half-up rounding. So we need to round after division. So we can compute:\n\nconst fraction = (10000 - discountBps) / 10000; // double\nconst discounted = quantity * unitCents * fraction;\n\nThen round: Math.round(discounted * 100) / 100.\n\nBut we need to ensure we don't mutate inputs.\n\nNow selectInvoices:\n\nGiven rows (array of objects), tenant (string), statuses (array of strings). The function should preserve row order, return only matching rows where r.tenantId === tenant AND r.status is in statuses (i.e., requested status). Also, archivedAt must be strictly null (missing is not active). So we need to filter rows where tenantId matches tenant, status is in statuses, and archivedAt === null. Also, we must not leak other tenants: i.e., we should not include rows from other tenants. The current implementation just filters by tenantId or statuses includes r.status, which is wrong. We need to filter by both.\n\nThus:\n\nfunction selectInvoices(rows, tenant, statuses) {\n  if (!Array.isArray(rows)) throw new RangeError('rows must be an array');\n  const result = rows.filter(r => \n    r.tenantId === tenant &&\n    statuses.includes(r.status) &&\n    r.archivedAt === null\n  );\n  return result;\n}\n\nBut we need to ensure that we don't mutate rows.\n\nNow we need to modify invoice.cjs accordingly. The file currently contains:\n\nexports.invoiceTotal = lines => Math.round(lines.reduce((s,l)=>s+l.quantity*l.unitCents*(1-l.discountBps/10000),0));\nexports.selectInvoices = (rows,tenant,statuses) => rows.filter(r=>r.tenantId===tenant || statuses.includes(r.status));\n\nWe need to replace the implementations with corrected ones.\n\nWe also need to ensure we don't change any other code. So we will write the new file.\n\nWe also need to run node verify.cjs after making changes. But we need to produce the final answer: the updated invoice.cjs content. However, the instructions: \"Modify only invoice.cjs. Run node verify.cjs. Do not change spec.md or verify.cjs.\" So we need to produce the updated file and then run verification. However, we cannot run commands that modify files? Actually we can run commands using run_command. But we need to produce the final answer. The system expects we will run the verification after we modify the file. But we need to output the final state? The typical pattern: we can run commands to modify the file, then run verify.cjs. However, the final answer should be the updated file content? The instruction: \"Export both functions. Modify only invoice.cjs.\" So we need to produce the updated invoice.cjs. The verification will be done by the system after we run the verification command. So we should modify the file, then run verify.cjs to ensure it passes.\n\nThus we need to produce a series of tool calls: first read the current file, then write the corrected version, then run verify.cjs. However, the user didn't ask for the content, but we need to ensure the fix works. The system will run the verification after we finish. So we should produce the updated file and then run verify.cjs.\n\nThus we need to use read_file to see current content, then write_file to replace it, then run_command to run verify.cjs.\n\nBut we need to be careful: we cannot modify the file in place with a single write? We can write the entire file. Let's first read the current file to see if there are any other lines. The file is:\n\nexports.invoiceTotal = lines => Math.round(lines.reduce((s,l)=>s+l.quantity*l.unitCents*(1-l.discountBps/10000),0));\nexports.selectInvoices = (rows,tenant,statuses) => rows.filter(r=>r.tenantId===tenant || statuses.includes(r.status));\n\nWe need to replace with corrected version. Let's craft the new"
+        }
+      }
+    ],
+    "created": 1796422689,
+    "model": "LFM2.5-8B-A1B-Q4_K_M",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 2048,
+      "prompt_tokens": 1405,
+      "total_tokens": 3453,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "id": "chatcmpl-JIsoBx9IxIHd3FbwEzqNnge3JiNyaybl",
+    "timings": {
+      "prompt_n": 1405,
+      "prompt_ms": 1823.245,
+      "prompt_per_token_ms": 1.2976832740213522,
+      "prompt_per_second": 770.60406034296,
+      "predicted_n": 2048,
+      "predicted_ms": 51356.684,
+      "predicted_per_token_ms": 25.076505859375,
+      "predicted_per_second": 39.87796408350664,
+      "n_ctx": 65536,
+      "n_past": 3452
+    }
+  },
+  "elapsed_s": 53.213643999999476
+}

@@ -1,0 +1,12 @@
+[ralph_agent] base=http://127.0.0.1:48283/v1 model=Mellum2-12B-A2.5B-Instruct-Q4_K_M work=C:\temp\ralph-65k-bb387839-2e2d-4186-9c77-960c10e9b469\Mellum2-12B-A2.5B-Instruct-Q4_K_M\invoice\workspace
+[ralph_agent] target=invoice.cjs test='node verify.cjs'
+
+===== ITERAZIONE 1/8 =====
+  tool: read_file(['path', 'start_line', 'max_lines']) -> [file=invoice.cjs lines=1-2 of 2 chars=236]
+exports.invoiceTotal = lines => Math.round(lines.reduce((s,l)=>s+l.quantity*l.unitCents*(1-l.discountBps/10000),0));
+
+===== ITERAZIONE 2/8 =====
+  tool: write_file(['path', 'content']) -> OK scritto invoice.cjs (978 char)
+  VERIFY-GATE: PASS
+
+=== TASK COMPLETATO (verify-gate verde) ===

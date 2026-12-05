@@ -1,0 +1,3 @@
+Refactor planner.cjs and graph.cjs without changing verify.cjs or spec.md.
+graph.cjs exports topologicalOrder(nodes, edges). Each edge [prerequisite, dependent] requires prerequisite first. Return all nodes exactly once. At each step choose the available node earliest in the ORIGINAL nodes array. Ignore duplicate edges. Never mutate inputs. Unknown endpoints throw Error('UNKNOWN_NODE'); cycles throw Error('CYCLE'). Empty input returns [].
+planner.cjs exports plan(tasks): tasks have unique string id and dependsOn array. Call graph.topologicalOrder (do not duplicate the graph algorithm), return the original task OBJECTS in order, preserve inputs. Duplicate task ids throw Error('DUPLICATE_ID'). You must repair BOTH modules. Run node verify.cjs.

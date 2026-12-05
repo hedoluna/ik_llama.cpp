@@ -1,0 +1,202 @@
+{
+  "url": "http://127.0.0.1:6474/v1/chat/completions",
+  "request": {
+    "model": "LFM2.5-8B-A1B-Q4_K_M",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a senior JavaScript coding agent. Use the provided tools to inspect and repair the repository according to spec.md. Write complete files. Run tests and fix failures. Do not modify tests or specifications. Do not use prose in place of tool calls."
+      },
+      {
+        "role": "user",
+        "content": "=== TASK ===\nRepair cache.cjs: export createCache(fetchFn), returning { get(tenant, id), invalidate(tenant, id) }.\nfetchFn(tenant,id) is async. Cache resolved values, including null, false, 0 and undefined. Coalesce simultaneous get calls for the same tenant/id into one fetch. Isolate tenant keys without string-concatenation collisions (tenant/id may contain colons). Rejecting fetches must not poison the cache: later get retries. invalidate removes cached and in-flight state for that exact key. An old fetch resolving after invalidation must still resolve its original caller but must NEVER overwrite a newer generation or its cached value. Modify only cache.cjs; tests and spec are immutable. Run node verify.cjs.\n\n=== FILE NEL REPO (contesto) ===\nContext file autorizzati (leggili con read_file a porzioni):\n- spec.md\n- verify.cjs\n--- cache.cjs ---\nexports.createCache=fetchFn=>{const values={};return {async get(tenant,id){const key=tenant+':'+id;if(values[key])return values[key];return values[key]=await fetchFn(tenant,id)},invalidate(tenant,id){delete values[tenant+':'+id]}}};\n\n\n--- spec.md ---\nRepair cache.cjs: export createCache(fetchFn), returning { get(tenant, id), invalidate(tenant, id) }.\nfetchFn(tenant,id) is async. Cache resolved values, including null, false, 0 and undefined. Coalesce simultaneous get calls for the same tenant/id into one fetch. Isolate tenant keys without string-concatenation collisions (tenant/id may contain colons). Rejecting fetches must not poison the cache: later get retries. invalidate removes cached and in-flight state for that exact key. An old fetch resolving after invalidation must still resolve its original caller but must NEVER overwrite a newer generation or its cached value. Modify only cache.cjs; tests and spec are immutable. Run node verify.cjs.\n\n--- verify.cjs ---\nconst a=require('node:assert/strict');const {createCache}=require('./cache.cjs');\nconst watchdog=setTimeout(()=>{console.error('ASYNC TEST TIMEOUT');process.exit(1)},5000);\nconst flush=()=>new Promise(resolve=>setImmediate(resolve));\nconst deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no});return {promise,resolve,reject}};\n(async()=>{\n for(const value of [null,false,0,undefined,'ok']){let calls=0;const c=createCache(async()=>{calls++;return value});a.equal(await c.get('T','1'),value);a.equal(await c.get('T','1'),value);a.equal(calls,1);}\n const shared=deferred();let calls=0;const c=createCache(()=>{calls++;return shared.promise});const p=c.get('T','1'),q=c.get('T','1');await flush();a.equal(calls,1);shared.resolve('one');a.deepEqual(await Promise.all([p,q]),['one','one']);a.equal(await c.get('T','1'),'one');a.equal(calls,1);\n let misses=0;const retry=createCache(async()=>{if(++misses===1)throw Error('temporary');return 'recovered'});await a.rejects(retry.get('T','1'),/temporary/);a.equal(await retry.get('T','1'),'recovered');a.equal(misses,2);\n const keys=[];const isolated=createCache(async(t,i)=>{keys.push([t,i]);return t+'/'+i});a.equal(await isolated.get('a:b','c'),'a:b/c');a.equal(await isolated.get('a','b:c'),'a/b:c');a.equal(keys.length,2);isolated.invalidate('a:b','c');await isolated.get('a','b:c');a.equal(keys.length,2);await isolated.get('a:b','c');a.equal(keys.length,3);\n const old=deferred(),fresh=deferred();let generations=0;const race=createCache(()=>++generations===1?old.promise:fresh.promise);const pOld=race.get('T','1');await flush();race.invalidate('T','1');const pFresh=race.get('T','1');await flush();a.equal(generations,2);fresh.resolve('new');a.equal(await pFresh,'new');old.resolve('old');a.equal(await pOld,'old');a.equal(await race.get('T','1'),'new');a.equal(generations,2);\n clearTimeout(watchdog);console.log('ALL CHECKS PASS');\n})().catch(e=>{console.error(e);process.exit(1)});\n\n\n\nFile target da creare/aggiornare: cache.cjs\n"
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read_file",
+          "description": "Legge una porzione di file nella work dir o di un context file autorizzato.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "max_lines": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "write_file",
+          "description": "Scrive un file completo; non disponibile in modalita audit.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "run_command",
+          "description": "Esegue un comando whitelistato (pnpm/npx/node/tsc/git/ls/cat).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "run_tests",
+          "description": "Esegue il test-gate del task e ritorna pass/fail.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "task_done",
+          "description": "Dichiara il task finito; in audit includi il report nel campo report.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "report": {
+                "type": "string",
+                "description": "JSON audit-report-v1 completo"
+              }
+            },
+            "required": [
+              "report"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto",
+    "temperature": 0.2,
+    "max_tokens": 2048,
+    "stream": false,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "seed": 101
+  },
+  "http_status": 200,
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "length",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "\nWe need to respond to the user's request. The user is asking to \"Repair cache.cjs: export createCache(fetchFn), returning { get(tenant, id), invalidate(tenant, id) }.\" They gave the current content of cache.cjs and a spec. They also gave a verify.cjs test that checks the behavior. The task is to modify only cache.cjs according to the spec, then run tests (run_tests). The user says \"Non hai usato un tool. Usa write_file per scrivere il file target, poi run_tests.\" That means they want me to use the write_file tool to write the corrected cache.cjs, then run the tests.\n\nBut note: The system instructions say I must not use prose, only tool calls. However, the user is explicitly asking to use write_file and then run_tests. So I should produce a tool call to write_file with the corrected content, and then a tool call to run_tests. However, the previous messages show that the assistant hasn't used any tools yet. The user is prompting me to do so.\n\nThus, I need to output a JSON with two tool calls: first write_file, then run_tests. But the format: I need to produce a single response that includes both tool calls? The instruction: \"For each function call, return a json object with function name and arguments within tool_call XML tags.\" So I should output two tool_call entries sequentially.\n\nBut I need to ensure the content for write_file is correct. The current cache.cjs content is:\n\nexports.createCache=fetchFn=>{const values={};return {async get(tenant,id){const key=tenant+':'+id;if(values[key])return values[key];return values[key]=await fetchFn(tenant,id)},invalidate(tenant,id){delete values[tenant+':'+id]}};\n\nWe need to modify it to meet the spec. The spec says:\n\n- export createCache(fetchFn), returning { get(tenant, id), invalidate(tenant, id) }.\n- fetchFn(tenant,id) is async. Cache resolved values, including null, false, 0 and undefined. Coalesce simultaneous get calls for the same tenant/id into one fetch. Isolate tenant keys without string-concatenation collisions (tenant/id may contain colons). Rejecting fetches must not poison the cache: later get retries. invalidate removes cached and in-flight state for that exact key. An old fetch resolving after invalidation must still resolve its original caller but must NEVER overwrite a newer generation or its cached value.\n\nThus we need to implement a cache that:\n\n- Uses a map (object) to store values keyed by a unique key that avoids collisions when tenant or id contain colons. The spec suggests using a separator that doesn't appear in tenant or id, but they may contain colons. So we need a safe separator, maybe a UUID or a random string. However, we cannot change the external API: the exported function createCache(fetchFn) returns an object with methods get and invalidate. The internal cache should be private.\n\n- Coalesce simultaneous get calls: we need to detect concurrent calls for same key and share the same promise. This is typical using a \"promise cache\" pattern: when a get is called, if a promise for that key is already pending, return that promise and reject subsequent calls until it resolves.\n\n- Invalidate removes the key from the cache and also deletes any pending promises? Actually \"rejecting fetches must not poison the cache: later get retries.\" Means that if a fetch fails, it should not affect the cache for future calls. So we should not delete the promise on failure; we should keep it so that subsequent retries can use it. However, if the fetch fails, we might want to clear the promise? The spec says \"rejecting fetches must not poison the cache: later get retries.\" That suggests that if a fetch fails, the cache should not be corrupted; the promise should remain in a state that can be retried. So we should not delete the promise on failure. But we need to ensure that if the fetch resolves, we store the result; if it rejects, we keep the rejection? Actually the get method returns the resolved value or throws on failure. The spec says \"Rejecting fetches must not poison the cache: later get retries.\" That means that if a fetch fails, subsequent calls should not be blocked or have side effects. So we should not store the rejection; we should keep the promise and let it resolve (or reject) later. However, if the promise rejects, then any subsequent calls will also reject (since they await the same promise). That's fine; they will retry? Actually they will get the same rejection, not a new attempt. But the spec says \"later get retries\" meaning that if a fetch fails, the system should be able to retry later (maybe by calling get again). That's fine.\n\n- Invalidate removes cached and in-flight state for that exact key. So we need to delete the entry from the map and also cancel any pending promises? The spec says \"invalidate removes cached and in-flight state for that exact key.\" That suggests we should delete the entry and also clear any pending promises. However, the note about \"old fetch resolving after invalidation must still resolve its original caller but must NEVER overwrite a newer generation or its cached value.\" This implies that if there is a pending promise for that key, we should not let it overwrite a newer generation. So we need to ensure that after invalidation, any existing promise for that key is cancelled or prevented from writing. The typical pattern: store a map from key to Promise, and on invalidate, delete the entry and also cancel the promise (by rejecting it). But we also need to ensure that if a promise is already pending, we don't let it write the result after invalidation. So we can store a flag or simply delete the entry and also reject the promise (by rejecting it). However, we need to be careful not to break the coalescing behavior: if a get is in flight and invalidation happens, the promise should be rejected, and subsequent calls will see the rejection and maybe retry? But the spec says \"old fetch resolving after invalidation must still resolve its original caller but must NEVER overwrite a newer generation or its cached value.\" That suggests that if an old fetch is still pending, it should not be allowed to write a new value; it should be aborted. So we can reject the promise on invalidation, causing subsequent calls to get the rejection, which is fine.\n\nThus we need to implement:\n\n- A private map: const cache = new Map();\n\n- For get(tenant, id):\n  - key = tenant + \":\" + id (but tenant or id may contain colon, so we need a safe separator. However, we can use a random delimiter like `\\0` (null) which is unlikely to appear. But we cannot guarantee that tenant or id doesn't contain null. However, we can use a combination: maybe use a UUID prefix? But we cannot change the external API. The key used for caching must be consistent across calls. Using a random delimiter is fine as long as we generate it once per key. We can generate a random string per key using something like `crypto.randomBytes(16).toString('hex')`. But that would be per key and may be heavy. Simpler: we can use a separator that is not colon, like `|`. But the spec says \"Isolate tenant keys without string-concatenation collisions (tenant/id may contain colons).\" That means we need to avoid collisions when concatenating tenant and id. Using a separator that is not colon is fine. However, if tenant or id contains the separator, it could cause collisions. Using a random delimiter ensures no collisions. But we cannot use random per call? We can generate a random delimiter once and store it? That's more complex. Since the spec says \"without string-concatenation collisions\", maybe they just want to avoid using colon as separator, but we can still use colon if we ensure uniqueness? Actually they say \"Isolate tenant keys without string-concatenation collisions (tenant/id may contain colons).\" That suggests that we should not rely on simple concatenation because colons could be part of tenant or id. So we need a safe method. Using a random delimiter is a common approach.\n\nBut we also need to consider that the cache is per createCache instance, so we can generate a random delimiter per instance and store it in a closure. That would be fine.\n\nImplementation steps:\n\n1. In createCache, create a closure with a Map and a random delimiter (e.g., `const delimiter = Math.random().toString(36).substr(2, 8);` but that's not guaranteed unique across calls within same process. However, for the purpose of this test, it's okay. Or we can use a UUID.\n\n2. Define a helper function `makeKey(tenant, id)` that returns a unique string using the delimiter.\n\n3. The cache map: `const cache = new Map();`\n\n4. For get(tenant, id):\n   - If key exists in cache, return cached value.\n   - If there is a pending promise for this key (maybe stored in a separate map `pending`), we need to check if there is a promise that is still pending. Actually we can store a promise in the cache entry: `cache.set(key, { value, promise })`? But we need to coalesce simultaneous calls. So we can have a separate map `inFlight = new Map();` where the key maps to a promise."
+        }
+      }
+    ],
+    "created": 1796423551,
+    "model": "LFM2.5-8B-A1B-Q4_K_M",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 2048,
+      "prompt_tokens": 1723,
+      "total_tokens": 3771,
+      "prompt_tokens_details": {
+        "cached_tokens": 1684
+      }
+    },
+    "id": "chatcmpl-lsJl1nkdgCgrX2FvdrNLFNyoBhWocKPN",
+    "timings": {
+      "prompt_n": 39,
+      "prompt_ms": 173.957,
+      "prompt_per_token_ms": 4.4604358974358975,
+      "prompt_per_second": 224.19333513454475,
+      "predicted_n": 2048,
+      "predicted_ms": 54555.73,
+      "predicted_per_token_ms": 26.6385400390625,
+      "predicted_per_second": 37.53959483266011,
+      "n_ctx": 65536,
+      "n_past": 3770
+    }
+  },
+  "elapsed_s": 54.77829460000066
+}

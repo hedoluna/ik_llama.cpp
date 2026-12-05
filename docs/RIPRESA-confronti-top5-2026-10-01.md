@@ -1,5 +1,7 @@
 # Stato aggiornato al 2026-10-07 — campagna agentica conclusa
 
+Per il retest Ralph del 4–5 dicembre 2026 a 65.536 token, consultare il [dossier della build 5399](campagne/2026-12-04-05-build-5399-ralph-qwen4/RIPRESA-2026-12-05.md) e il [runbook dei comandi](RUNBOOK_COMANDI.md).
+
 Questa nota era un checkpoint scritto durante la pausa del 2026-10-01. La campagna Ralph/OpenCode è stata poi ripresa e completata il 2026-10-06; le istruzioni di ripresa sottostanti sono state sostituite dallo stato e dai gate attuali in questa nota. Non rilanciare la campagna come nuova.
 
 ## Campagna Ralph/OpenCode: completata
