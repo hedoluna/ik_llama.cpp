@@ -1,0 +1,71 @@
+{
+  "server_sha256": "11f2cb5a8971eb9ce4914ec8e596bc19d5045d56a859dcb5e66b881a1a793e7f",
+  "ralph_sha256": "6976f2e93f8f2c705658c891a28ce4c479991d8ec926d4545213ee52c3df5f4a",
+  "fixture_sha256": "e4c918d2b0eba930e9c12ffd700b4c67a0b9a70b842d26a12ba07d1ce6e07458",
+  "context": 65536,
+  "server_flags": "-b 2048 -ub 2048 --cpu-moe",
+  "results": [
+    {
+      "model": "Qwen3.6-35B-A3B-IQ3_K_R4",
+      "fixture": "cache",
+      "exit": 0,
+      "baseline": {
+        "returncode": 1,
+        "process_returncode": 1,
+        "stdout": "",
+        "stderr": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n2 !== 1\n\n    at D:\\repos\\ik_llama.cpp\\docs\\campagne\\2026-12-20-qwen4-ralph\\out_daily_cache_4096\\Qwen3.6-35B-A3B-IQ3_K_R4\\cache\\workspace\\verify.cjs:6:191 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 2,\n  expected: 1,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n"
+      },
+      "verification": {
+        "returncode": 0,
+        "process_returncode": 0,
+        "stdout": "ALL CHECKS PASS\n",
+        "stderr": ""
+      },
+      "protected_unchanged": true,
+      "passed": true,
+      "prompt_tokens": [
+        1659,
+        5784
+      ],
+      "http_statuses": [
+        200,
+        200
+      ],
+      "seconds": 127.6,
+      "server_command": [
+        "D:\\repos\\ik_llama.cpp\\build\\bin\\Release\\llama-server.exe",
+        "-m",
+        "D:\\repos\\ik_llama.cpp\\models\\Qwen3.6-35B-A3B-IQ3_K_R4.gguf",
+        "--alias",
+        "Qwen3.6-35B-A3B-IQ3_K_R4",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "25850",
+        "-c",
+        "65536",
+        "-np",
+        "1",
+        "--no-context-shift",
+        "-ngl",
+        "95",
+        "--cpu-moe",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "-ctk",
+        "q4_0",
+        "-ctv",
+        "q8_0",
+        "-b",
+        "2048",
+        "-ub",
+        "2048",
+        "-fa",
+        "on",
+        "--webui",
+        "none"
+      ]
+    }
+  ]
+}
