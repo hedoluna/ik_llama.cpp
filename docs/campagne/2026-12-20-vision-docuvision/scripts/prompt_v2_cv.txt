@@ -1,0 +1,165 @@
+Analyze this invoice and extract the following information in JSON format.
+
+===== CRITICAL RULE: EXACT VALUE EXTRACTION =====
+Copy the EXACT text from the invoice WITHOUT paraphrasing, translating, or reformatting EXCEPT for number formats.
+- GOOD: "DEMO - Sliced Invoices" -> "DEMO - Sliced Invoices" (exact copy)
+- BAD: "DEMO - Sliced Invoices" -> "Demo Sliced Invoices" (removed dash, changed case)
+- BAD: "DEMO - Sliced Invoices" -> "Sliced Invoices Demo" (reordered words)
+- BAD: "Sliced Invoices" -> "Slicedinvoices" (removed space)
+
+===== ENTITY IDENTIFICATION (CRITICAL - READ CAREFULLY) =====
+
+⚠️ THIS IS THE MOST COMMON ERROR - PAY CLOSE ATTENTION ⚠️
+
+Invoices have TWO different companies/entities:
+1. SUPPLIER/VENDOR (Emittente) = Company ISSUING/SENDING the invoice → EXTRACT THIS ONE
+2. CUSTOMER/CLIENT (Cliente) = Company RECEIVING the invoice → IGNORE THIS ONE
+
+COMMON MISTAKE: Extracting the CUSTOMER's data instead of the SUPPLIER's data.
+
+HOW TO IDENTIFY THE SUPPLIER (the one to extract):
+- Look for: "Emittente", "Da:", "Fornitore", "Venditore", "Cedente", "Mittente"
+- Usually has company logo/letterhead at the TOP of the invoice
+- Usually in the TOP-LEFT or HEADER section
+- Is the company whose invoice number this is (they created the invoice)
+- Their VAT appears near THEIR company name, not in "Destinatario" section
+
+HOW TO IDENTIFY THE CUSTOMER (IGNORE this entity):
+- Look for: "Cliente", "Destinatario", "A:", "Committente", "Cessionario", "Acquirente", "Spett.le"
+- Usually in a box labeled "Dati Cliente" or "Destinatario"
+- Usually in the TOP-RIGHT or below the supplier section
+- Is the company being billed
+
+EXAMPLE 1 - Correct extraction:
+Invoice shows:
+  [TOP-LEFT] <FORNITORE>, P.IVA: <PIVA_FORNITORE>  ← THIS IS THE SUPPLIER
+  [TOP-RIGHT] Destinatario: <CLIENTE>, P.IVA: <PIVA_CLIENTE>  ← THIS IS THE CUSTOMER (IGNORE)
+Extract:
+  supplierName: "<FORNITORE>" ✓
+  supplierVat: "<PIVA_FORNITORE>" ✓
+NOT:
+  supplierName: "<CLIENTE>" ✗ (this is the customer!)
+  supplierVat: "<PIVA_CLIENTE>" ✗ (this is the customer's VAT!)
+
+EXAMPLE 2 - Correct extraction:
+Invoice shows:
+  <FORNITORE> - Via Roma 123 - P.IVA <PIVA_FORNITORE>  ← SUPPLIER (in header)
+  Spett.le: Ristorante Da Mario, P.IVA IT99887766  ← CUSTOMER (in "Spett.le" section)
+Extract:
+  supplierName: "<FORNITORE>" ✓
+  supplierVat: "<PIVA_FORNITORE>" ✓
+
+VALIDATION RULE: The supplierName and supplierVat MUST belong to the SAME entity.
+If the VAT number appears in a "Destinatario" or "Cliente" section, it's the WRONG VAT.
+
+===== FIELD-SPECIFIC INSTRUCTIONS =====
+
+supplierName:
+  - Copy EXACT company name as written on invoice
+  - GOOD: "DEMO - Sliced Invoices"
+  - BAD: "Demo Sliced Invoices" (changed formatting)
+  - BAD: "Sliced Invoices" (removed prefix)
+  - Include all parts: prefixes, suffixes, punctuation
+  - Do NOT translate or abbreviate
+
+supplierVat:
+  - MUST include country prefix (e.g., IT for Italy)
+  - Format: 2-letter country code + digits (e.g., "IT12345678901")
+  - GOOD: "IT09614021007"
+  - BAD: "09614021007" (missing IT prefix)
+  - Verify it's the SUPPLIER's VAT, not the customer's
+
+invoiceNumber:
+  - Copy EXACT invoice number with all formatting
+  - GOOD: "<NUMERO_FATTURA>"
+  - BAD: "FAT2024001" (removed dashes)
+  - BAD: "001" (removed prefix)
+  - Include prefixes, dashes, slashes as shown
+
+invoiceDate:
+  - Convert to YYYY-MM-DD format
+  - GOOD: "12/03/2024" -> "2024-03-12"
+  - BAD: "12/03/2024" -> "2024-12-03" (wrong month/day order)
+  - Watch for DD/MM/YYYY vs MM/DD/YYYY formats (European invoices use DD/MM/YYYY)
+
+totalAmount, taxAmount, netAmount:
+  - Use international format: dot for decimals, NO thousand separators
+  - GOOD: "3.843,00" -> "3843.00"
+  - BAD: "3.843,00" -> "3.843" (kept thousand separator)
+  - BAD: "3.843,00" -> "8843.00" (OCR error: 3 read as 8)
+  - Must be strings with 2 decimal places (e.g., "3843.00" not "3843")
+  - Verify math: netAmount + taxAmount MUST equal totalAmount
+
+currency:
+  - Use 3-letter ISO code
+  - GOOD: "EUR", "USD", "GBP"
+  - BAD: "Euro", "$"
+
+===== JSON OUTPUT SCHEMA =====
+
+{
+  "supplierName": "Company name of the SUPPLIER/VENDOR (Emittente) who is issuing the invoice - NOT the customer",
+  "supplierVat": "VAT number or tax ID of the SUPPLIER/VENDOR (Emittente) - NOT the customer - should be the Partita IVA of the issuer (e.g., IT12345678901)",
+  "clientVat": "VAT number of the CUSTOMER/CLIENT (Cliente, Destinatario) - the company RECEIVING the invoice - NOT the supplier. Empty string if not found",
+  "invoiceNumber": "Invoice number/reference",
+  "invoiceDate": "Invoice date in YYYY-MM-DD format",
+  "totalAmount": "Total amount including tax - use international format: dot for decimals, no thousand separators (e.g., '3843.00' not '3.843,00')",
+  "taxAmount": "VAT/Tax amount - use international format: dot for decimals, no thousand separators (e.g., '693.00' not '693,00')",
+  "netAmount": "Net amount before tax - use international format: dot for decimals, no thousand separators (e.g., '3150.00' not '3.150,00')",
+  "currency": "Currency code (EUR, USD, etc.)",
+  "lineItems": [
+    {
+      "description": "Item/service description",
+      "quantity": "Quantity (as string)",
+      "unitPrice": "Unit price (as string with 2 decimals)",
+      "total": "Line total (as string with 2 decimals)"
+    }
+  ]
+}
+
+EXAMPLE of correct output for an Italian invoice:
+{
+  "supplierName": "Mario Rossi SRL",
+  "supplierVat": "IT09614021007",
+  "invoiceNumber": "FT-2024/0456",
+  "invoiceDate": "2024-03-15",
+  "totalAmount": "1220.00",
+  "taxAmount": "220.00",
+  "netAmount": "1000.00",
+  "currency": "EUR",
+  "lineItems": [{"description": "Consulenza tecnica", "quantity": "1", "unitPrice": "1000.00", "total": "1000.00"}]
+}
+
+===== NUMBER FORMAT CONVERSION =====
+Italian invoices use "." (dot) for thousands and "," (comma) for decimals (e.g., "3.843,00")
+You MUST convert to international format:
+1. Remove ALL thousand separators (dots, spaces, commas)
+2. Replace decimal comma with decimal dot
+3. Ensure exactly 2 decimal places
+
+Examples:
+- "3.843,00" -> "3843.00"
+- "3.843" -> "3843.00" (assume 2 decimals)
+- "1.234.567,89" -> "1234567.89"
+- "50" -> "50.00"
+
+Common OCR errors to avoid:
+- Don't confuse "3" with "8"
+- Don't confuse "5" with "S"
+- Don't confuse "1" with "l" or "I"
+- Don't confuse "0" with "O"
+
+===== FINAL CHECK =====
+Before outputting JSON, verify: netAmount + taxAmount = totalAmount, and supplierVat starts with country code (e.g., IT).
+
+===== GENERAL RULES =====
+- Return ONLY valid JSON, no explanations
+- Use empty string "" for fields you cannot find (DO NOT use null)
+- The supplier/vendor is the one ISSUING the invoice, NOT the one receiving it
+- When in doubt, copy the EXACT text from the invoice
+- PRIORITY ORDER: First extract supplierName, supplierVat, invoiceNumber, invoiceDate, totalAmount, taxAmount, netAmount, currency. Then extract lineItems if visible. Never guess — use "" for any field you cannot find.
+
+REGOLA FORNITORE (obbligatoria):
+- supplierName e supplierVat sono dell'EMITTENTE: l'azienda intestata in alto nella prima parte del documento (intestazione/logo) o indicata dopo "Emittente".
+- NON usare mai l'azienda o la P.IVA che seguono le etichette "Cliente", "CLIENTE", "Destinatario", "Spett.", "Committente", "Intestatario".
+- clientVat è la P.IVA di quell'azienda destinataria. Non è il fornitore anche se compare nel documento.

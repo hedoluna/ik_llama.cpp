@@ -84,3 +84,25 @@ Comando del worker, da eseguire dopo aver predisposto fixture, server, cartella 
 ```powershell
 rtk proxy py -3 D:/repos/ik-llama-bench/scripts/agent_top5.py --worker --output $cartellaRisultati --repeat 1
 ```
+
+## Visione OCR su fatture (campagna 2026-12-20)
+
+Procedura completa, parametri per modello e diagnostica: [RUNBOOK_VISION.md](campagne/2026-12-20-vision-docuvision/RUNBOOK_VISION.md). Risultati e lezioni: [RISULTATI.md](campagne/2026-12-20-vision-docuvision/RISULTATI.md), [LEZIONI.md](campagne/2026-12-20-vision-docuvision/LEZIONI.md).
+
+- Flash Attention **off** (`-fa off`) per Mistral-Small-3.2 e Qwen3-VL: con `-fa on` crashano con `GGML_ASSERT ... Incorrect KV cache padding`.
+- GLM-4.6V-Flash crasha con `IM2COL failed` quando il mmproj è su GPU: provare `--no-mmproj-offload`.
+- Porta 8093 per il bench. Chiudere il server solo per PID (non `taskkill /IM`).
+
+## Build sm_61 per una futura Tesla P40
+
+Dettagli e log: [README](campagne/2026-12-20-sm61-p40-build/README.md).
+
+```bash
+cmake -S . -B build17 -G "Visual Studio 17 2022" \
+  -T "cuda=C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.6" \
+  -DCMAKE_CUDA_ARCHITECTURES="61;86" -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DGGML_RPC=ON
+cmake --build build17 --config Release --target llama-bench -j 16
+```
+
+- Con il generatore Visual Studio, `CMAKE_CUDA_COMPILER` e `CUDA_PATH` **non bastano**: il test del compilatore usa comunque CUDA 13.1 (integrazione MSBuild). Usare `-T "cuda=..."`.
+- Compilazione verificata; esecuzione su P40 ancora da provare.

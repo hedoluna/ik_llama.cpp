@@ -1,0 +1,326 @@
+[
+  {
+    "id": "fattura-italiana-1",
+    "score": 9,
+    "of": 9,
+    "dt": 171.4,
+    "fields": {
+      "supplierName": {
+        "ok": true,
+        "got": "ROSSI MARIO CONSULENZE",
+        "exp": "ROSSI MARIO CONSULENZE"
+      },
+      "supplierVat": {
+        "ok": true,
+        "got": "IT12345678901",
+        "exp": "IT12345678901"
+      },
+      "invoiceNumber": {
+        "ok": true,
+        "got": "2024/001",
+        "exp": "2024/001"
+      },
+      "invoiceDate": {
+        "ok": true,
+        "got": "2024-01-15",
+        "exp": "2024-01-15"
+      },
+      "netAmount": {
+        "ok": true,
+        "got": "2500.00",
+        "exp": "2500.00"
+      },
+      "taxAmount": {
+        "ok": true,
+        "got": "550.00",
+        "exp": "550.00"
+      },
+      "totalAmount": {
+        "ok": true,
+        "got": "3050.00",
+        "exp": "3050.00"
+      },
+      "currency": {
+        "ok": true,
+        "got": "EUR",
+        "exp": "EUR"
+      },
+      "clientVat": {
+        "ok": true,
+        "got": "IT98765432109",
+        "exp": "IT98765432109"
+      }
+    },
+    "raw": null
+  },
+  {
+    "id": "fattura-italiana-2",
+    "score": 8,
+    "of": 9,
+    "dt": 177.9,
+    "fields": {
+      "supplierName": {
+        "ok": true,
+        "got": "Studio Legale Avv. Giuseppe Verdi",
+        "exp": "Studio Legale Avv. Giuseppe Verdi"
+      },
+      "supplierVat": {
+        "ok": true,
+        "got": "IT07891234567",
+        "exp": "IT07891234567"
+      },
+      "invoiceNumber": {
+        "ok": true,
+        "got": "15/2024",
+        "exp": "15/2024"
+      },
+      "invoiceDate": {
+        "ok": true,
+        "got": "2024-03-20",
+        "exp": "2024-03-20"
+      },
+      "netAmount": {
+        "ok": true,
+        "got": "2990.00",
+        "exp": "2990.00"
+      },
+      "taxAmount": {
+        "ok": true,
+        "got": "657.80",
+        "exp": "657.80"
+      },
+      "totalAmount": {
+        "ok": false,
+        "got": "3049.80",
+        "exp": "3647.80"
+      },
+      "currency": {
+        "ok": true,
+        "got": "EUR",
+        "exp": "EUR"
+      },
+      "clientVat": {
+        "ok": true,
+        "got": "IT11223344556",
+        "exp": "IT11223344556"
+      }
+    },
+    "raw": null
+  },
+  {
+    "id": "fattura-italiana-3",
+    "score": 7,
+    "of": 9,
+    "dt": 585.0,
+    "fields": {
+      "supplierName": {
+        "ok": false,
+        "got": "FREELANCE DESIGN STUDIO",
+        "exp": "FREELANCE DESIGN STUDIO di Laura Colombo"
+      },
+      "supplierVat": {
+        "ok": true,
+        "got": "IT04567891234",
+        "exp": "IT04567891234"
+      },
+      "invoiceNumber": {
+        "ok": true,
+        "got": "7/2024",
+        "exp": "7/2024"
+      },
+      "invoiceDate": {
+        "ok": true,
+        "got": "2024-04-05",
+        "exp": "2024-04-05"
+      },
+      "netAmount": {
+        "ok": true,
+        "got": "880.00",
+        "exp": "880.00"
+      },
+      "taxAmount": {
+        "ok": false,
+        "got": "35.20",
+        "exp": "0.00"
+      },
+      "totalAmount": {
+        "ok": true,
+        "got": "917.20",
+        "exp": "917.20"
+      },
+      "currency": {
+        "ok": true,
+        "got": "EUR",
+        "exp": "EUR"
+      },
+      "clientVat": {
+        "ok": true,
+        "got": "IT06789012345",
+        "exp": "IT06789012345"
+      }
+    },
+    "raw": null
+  },
+  {
+    "id": "fattura-sporca-1",
+    "score": 9,
+    "of": 9,
+    "dt": 182.8,
+    "fields": {
+      "supplierName": {
+        "ok": true,
+        "got": "FERRAMENTA BRAMBILLA S.R.L.",
+        "exp": "FERRAMENTA BRAMBILLA S.R.L."
+      },
+      "supplierVat": {
+        "ok": true,
+        "got": "IT03456789012",
+        "exp": "IT03456789012"
+      },
+      "invoiceNumber": {
+        "ok": true,
+        "got": "23/2024",
+        "exp": "23/2024"
+      },
+      "invoiceDate": {
+        "ok": true,
+        "got": "2024-02-28",
+        "exp": "2024-02-28"
+      },
+      "netAmount": {
+        "ok": true,
+        "got": "494.70",
+        "exp": "494.70"
+      },
+      "taxAmount": {
+        "ok": true,
+        "got": "108.83",
+        "exp": "108.83"
+      },
+      "totalAmount": {
+        "ok": true,
+        "got": "603.53",
+        "exp": "603.53"
+      },
+      "currency": {
+        "ok": true,
+        "got": "EUR",
+        "exp": "EUR"
+      },
+      "clientVat": {
+        "ok": true,
+        "got": "IT09876543210",
+        "exp": "IT09876543210"
+      }
+    },
+    "raw": null
+  },
+  {
+    "id": "fattura-sporca-2",
+    "score": 8,
+    "of": 9,
+    "dt": 179.0,
+    "fields": {
+      "supplierName": {
+        "ok": true,
+        "got": "RISTORANTE LA PERGOLA di Marco Santini & C. S.a.s.",
+        "exp": "RISTORANTE LA PERGOLA di Marco Santini & C. S.a.s."
+      },
+      "supplierVat": {
+        "ok": false,
+        "got": "IT01onal567890",
+        "exp": "IT01234567890"
+      },
+      "invoiceNumber": {
+        "ok": true,
+        "got": "156/2024",
+        "exp": "156/2024"
+      },
+      "invoiceDate": {
+        "ok": true,
+        "got": "2024-03-15",
+        "exp": "2024-03-15"
+      },
+      "netAmount": {
+        "ok": true,
+        "got": "3662.00",
+        "exp": "3662.00"
+      },
+      "taxAmount": {
+        "ok": true,
+        "got": "505.64",
+        "exp": "505.64"
+      },
+      "totalAmount": {
+        "ok": true,
+        "got": "4167.64",
+        "exp": "4167.64"
+      },
+      "currency": {
+        "ok": true,
+        "got": "EUR",
+        "exp": "EUR"
+      },
+      "clientVat": {
+        "ok": true,
+        "got": "IT02345678901",
+        "exp": "IT02345678901"
+      }
+    },
+    "raw": null
+  },
+  {
+    "id": "fattura-sporca-3",
+    "score": 7,
+    "of": 9,
+    "dt": 182.1,
+    "fields": {
+      "supplierName": {
+        "ok": true,
+        "got": "TIPOGRAFIA CENTRALE di Bianchi Francesco & Figli S.n.c.",
+        "exp": "TIPOGRAFIA CENTRALE di Bianchi Francesco & Figli S.n.c."
+      },
+      "supplierVat": {
+        "ok": true,
+        "got": "IT01234509876",
+        "exp": "IT01234509876"
+      },
+      "invoiceNumber": {
+        "ok": true,
+        "got": "89/2024",
+        "exp": "89/2024"
+      },
+      "invoiceDate": {
+        "ok": true,
+        "got": "2024-04-10",
+        "exp": "2024-04-10"
+      },
+      "netAmount": {
+        "ok": true,
+        "got": "2330.00",
+        "exp": "2330.00"
+      },
+      "taxAmount": {
+        "ok": false,
+        "got": "512.00",
+        "exp": "512.60"
+      },
+      "totalAmount": {
+        "ok": false,
+        "got": "2810.00",
+        "exp": "2842.60"
+      },
+      "currency": {
+        "ok": true,
+        "got": "EUR",
+        "exp": "EUR"
+      },
+      "clientVat": {
+        "ok": true,
+        "got": "IT00341620508",
+        "exp": "IT00341620508"
+      }
+    },
+    "raw": null
+  }
+]

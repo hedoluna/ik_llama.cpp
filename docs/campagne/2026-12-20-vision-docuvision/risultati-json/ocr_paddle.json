@@ -1,0 +1,44 @@
+[
+  {
+    "id": "fattura-italiana-1",
+    "score": 6,
+    "of": 9,
+    "dt": 40.6,
+    "text": "ROSSI MARIO CONSULENZE\n\nVia Roma, 123\n20121 Milano (MI)\nP.IVA: IT12345678901\nC.F.: RSSMRA80A01F205X\nTel: +39 02 1234567\nEmail: mario.rossi@pec.it\n\nFATTURA\nNumero: 2024/001\nData: 15/01/2024\nScadenza: 15/02/2024\n\nCLIENTE\nBIANCHI SRL\nVia Verdi, 45\n00/185 Roma (RM)\nP.IVA: IT98765432109\nC.F.: 98765432109\nCodice SDI: XXXXXXX\n\nPAGAMENTO\nBonifico Bancario\nIBAN: IT60X0542811101000000123456\nBanca: Intesa Sanpaolo\nCausale: Fattura 2024/001\n\nDescrizione\nConsulenza informatica - Gennaio 2024\nSviluppo software gestionale\n\nQuantità\nPrezzo Unit.\nIVA\nTotale\n40 ore\n€ 50,00\n22%\n€ 2,000,00\nAssistenza tecnica e manutenzione\n1\n€ 500,00\n22%\n€ 500,00\nImponibile:\n€ 2,500,00\nIVA 22%:\n€ 550,00\nTOTAL E FATTURA:\n€ 3,050,00\n\nModalità di pagamento: Bonifico bancario entro 30 giorni data fattura\nIBAN: IT60X0542811101000000123456\n\nOperazione soggetta a IVA ai sensi del DPR 633/72.\nDocumento informatico firmato digitalmente ai sensi del D.Lgs 82/2005."
+  },
+  {
+    "id": "fattura-italiana-2",
+    "score": 5,
+    "of": 9,
+    "dt": 53.1,
+    "text": "Studio Legale Avv. Giuseppe Verdi\nDiritto Civile e Commerciale\nCorso Vittorio Emanuele II, 87\n10121 Torino (TO)\nPIVA: IT07891234567\nC.F.: VRDGPP75B15L219K\nPEC: avv.verdi@pec.ordineavvocatitorino.it\n\nFATTURA N. 15/2024\nData emissione: 20/03/2024\nData scadenza: 19/04/2024\n\nCOMMITTENTE\nTECH SOLUTIONS SPA\nVia dell'Innovazione, 100\n10156 Torino (TO)\nPIVA: IT11223344556\nC.F.: 11223344556\nCodice Destinatario: A1B2C3D\n\nRIFERIMENTI\nPratica n.: 2024/TO/0892\nVs. Rif.: Contratto del 15/01/2024\nCIG: Z2F3A4BSC6\nCUP: J21B20000450001\n\nDescrizione Prestazione\nConsulenza legale contrattualistica\nRedazione e revisione contratto di licenza software.\nPeriodo: Febbraio - Marzo 2024\n\nParere legale\nAnalisi normativa GDPR e compliance privacy\n\nSpese generali forfettarie (15%)\n\nContributo Cassa Forense (4%)\n\nImportanibile:\nIVA 22%:\nTotale lordo:\nRitenuta d'acconto 20%:\n\nNETTO A PAGARE: € 3,049,80\n\nNote:\nPrestazione professionale soggetta a ritenuta d'acconto del 20% ai sensi dell'art. 25 DPR 600/73.\nContributo integrativo Cassa Forense 4% ai sensi L. 576/80.\n\nCoordinate Bancarie:\nBanca: UniCredit S.p.A. - Filiale di Torino Centro\nIBAN: IT89P0200801005000012345678\nBIC/SWIFT: UNCRITM1XXX\nIntestatario: Avv. Giuseppe Verdi\n\nDocumento emesso ai sensi dell'art. 21 DPR 633/72 | Bollo assolto in modo virtuale - Aut. n. 12345/2024\nIscritto all'Ordine degli Avvocati di Torino al n. 9876"
+  },
+  {
+    "id": "fattura-italiana-3",
+    "score": 8,
+    "of": 9,
+    "dt": 43.0,
+    "text": "FREELANCE DESIGN STUDIO\ndi Laura Colombo - Graphic & Web Design\nVia Garibaldi, 22 - 50123 Firenze (FI)\nP.IVA. IT04567891234\nC.F. CLMLRA85M45D612H\ninfo@lauracolombostudio.it\n\nFATTURA N. 7/2024\n\nDATI FATTURA\nData emissione: 05/04/2024\nNumero progressivo: 7\nAnno: 2024\n\nCLIENTE\nPIZZERIA DA GINO SNC\ndi Gino Esposito & C.\nPiazza del Duomo, 5\n50122 Firenze (FI)\nP.IVA: IT06789012345\nCod. SDI: M5UXCR1\n\nDESCRIZIONE\nQUANTITA PREZZO IMPORTO\nRestyling logo aziendale\nProgettazione nuovo logo, 3 proposte, revisioni illimitate, file vettoriali\n1 € 450,00 € 450,00\nMenu digitale con QR Code\nDesign menu responsive, hosting 1 anno incluso\n1 € 350,00 € 350,00\nBiglietti da visita\nDesign fronte/retro, file stampa CMYK\n1 € 80,00 € 80,00\nSubtotale: € 880,00\nRivalsa INPS 4%: € 35,20\nMarca da bollo: € 2,00\nTOTALE: € 917,20\nREGIME FORFETTARIO\nOperazione effettuata ai sensi dell'articolo 1, commi da 54 a 89, della Legge n. 190/2014 e successive modificazioni.\nSi richiede la non applicazione della ritenuta alla fonte a titolo d'acconto ai sensi dell'articolo 1, comma 67, Legge n. 190/2014.\nImposta di bollo da € 2,00 assolta sul'originale per importi superiori a € 77,47."
+  },
+  {
+    "id": "fattura-sporca-1",
+    "score": 8,
+    "of": 9,
+    "dt": 54.8,
+    "text": "FERRAMENTA BRAMBILLA S.R.L.\nVia Manzoni, 45 - 20900 Monza (MB)\nP.IVA: IT03456789012 - C.F.: 03456789012\nTel: 039 123456 - Fax: 039 123457\n\nSpett.le\nEDILIZIA MODERNA S.P.A.\nViale Industria, 78\n20900 Monza (MB)\nP.IVA: IT09876543210\nAtt.ne Sig. Colombo\n\nFATTURA N. 23/2024\nData: 28/02/2024\nScadenza: 30/03/2024\nCod. Cliente: CLI-0892\n\nCod.\nDescrizione\nQ.tà\nPrezzo\nIVA\nImporto\n\nVT-001\nViti testa esagonale M8x50 zincate (conf. 100pz)\n15\n€ 12,50\n€ 187,50\n\nBD-045\nBulloni dado M10x80 acciaio inox\n50\n€ 0,85\n22%\n€ 42,50\n\nCH-112\nChiodi testa piana 3x50mm (kg 5)\n3\n€ 8,90\n22%\n€ 26,70\n\nTF-089\nTrapano a percussione 800W Bosch\n2\n€ 89,00\n22%\n€ 178,00\n\nDS-033\nDisco taglio ferro 230mm (pz 10)\n4\n€ 15,00\n22%\n€ 60,00\nok\nverificato1513\n\nImponibile:\n€ 494,70\nIVA 22%:\n€ 108,83\nTOTAL FATTURA:\n€ 603,53\n\nPAGAMENTO: Bonifico bancario 30 gg. d.f.\nIBAN: IT45K0306909606100000012345 - Banca Popolare di Milano\n\nRegato d.25/03/84 - Bonifico n. 456789\nOperazione soggetta ad IVA - DFR 633/72\nContributo CONAI assolto ove dovuto"
+  },
+  {
+    "id": "fattura-sporca-2",
+    "score": 4,
+    "of": 9,
+    "dt": 56.5,
+    "text": "RISTORANTE LA PERGOLA\ndi Marco Santini & C. S.a.s.\nPiazza Garibaldi, 12 - 55100 Lucca (LU)\nPIVA: IT01onal567890 - REA: LU-123456\nTel. 0583 555123 - info@lapergola.it\n\nDESTINATARIO:\nHOTEL PALAZZO DUCALE SRL\nVia Roma, 234\n55100 Lucca (LU)\nPIVA: IT02345678901\nSDI: W7YVJK9\n\nCOD.\nSERV-01\nSRV-02\nSRV-03\nMAT-05\n\nDESCRIZIONE SERVIZIO\nServizio catering evento aziendale 50 pax\nMenu degustazione 5 portate + bevande\n\nAllestimento sala e decorazioni floreali\nPersonale aggiuntivo (camerieri n. 4 x 6h)\nNoleggio attrezzature (tavoli, sedie, tovaglie)\n\nQ.TÀ\n1\n24\n1\nImponibile 10%:\nIVA 10%:\nImponibile 22%:\nIVA 22%:\nTOTALE DOCUMENTO:\n\nFATTURA N. 156 /2024\nData emissione: 15/03/2024\nTipo doc.: TD01\nRif. ordine: ORD-2024-089\n\nCondizioni:\nPagamento: Ri.Ba. 30 gg\nConsegna: Franco destino\nPorto: Assegnato\n\nPREZZO\n10%\n€ 2,500,00\n€ 450,00\n€ 18,00\n€ 280,00\n€ 2,500,00\n€ 432,00\n€ 280,00\n€ 2,500,00\n€ 250,00\n€ 1,162,00\n€ 255,64\n€ 4,167,64\n\nDOCUMENTA BANCARIE:\nBancar: Cassa di Risparmio di Lucca\nIBAN: IT67L0623013700000045678901\nBIC: CRLUIT2LXXX\n\nDocumento emesso ai sensi dell'art. 21 DPR 633/72 - Conservazione sostitutiva ex D.Lgs. 82/2005"
+  },
+  {
+    "id": "fattura-sporca-3",
+    "score": 4,
+    "of": 9,
+    "dt": 54.5,
+    "text": "TIPOGRAFIA CENTRALE\ndi Bianchi Francesco & Figli S.n.c.\nCorso Italia, 156 - 56100 Pisa (PI)\nPIVA: IT01234509876 - C.F.: BNCFNC65P12G702X\nTel/Fax: 050 987654 - tipografiacentrale@pec.it\nprot. 1234/24\n\nCLIENTE:\nCOMUNE DI PISA\nUfficio Cultura e Turismo\nPiazza dei Miracoli, 1\n56126 Pisa (PI)\nP.IVA: 00341620508\n\nFATTURA N. 89/2024\nData: 10/04/2024\nCIG: Z8A3F5D6E7\nCUP: J42C20000890001\n\nCONFORME\nDescrizione Lavoro\nALL'ORIGINAL\nQ.tà\nPrezzo Unit.\nIVA\nTotale\nStampa manifesti 70x100 cm\nCarta patinata 150gr, quadricromia\n500 € 1,80\n€ 900,00\nStampa depliant A4 pieghevoli\nCarta patinata 170gr, piega a portafoglio\n2.000 € 0,35\n€ 700,00\nBiglietti ingresso numerati con madre-figlia\n5.000 € 0,08\n€ 400,00\nGrafica e impaginazione (ore n. 8)\n8 € 35,00\n€ 280,00\nConsegnà e trasporto\n1 € 50,00\n€ 50,00\n\nTotale imponibile:\nIVA 22%:\nBollo (se dovuto):\nTOTALE FATTURA:\n€ 2,330,00\nRichiamare cliente per saldo!\n- Maria\n\nModalità pagamento: Bonifico 30 gg. d.f. fine mese\nIBAN: IT12A0306914000100000007890\nIntestato a: Tipografia Centrale S.n.c.\n\nOperazione soggetta a split payment art. 17-ter DPR 633/72\nDocumento valido al fini fiscali - Conservazione digitale a norma"
+  }
+]
